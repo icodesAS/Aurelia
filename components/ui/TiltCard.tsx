@@ -17,7 +17,7 @@ export default function TiltCard({
   return (
     <div
       onClick={onClick}
-      className={`relative overflow-hidden rounded-[16px] border border-[var(--line)] bg-[var(--surface)] transition-colors duration-200 hover:border-white/15 ${
+      className={`card-surface relative overflow-hidden rounded-[16px] transition-colors duration-200 hover:border-[var(--line-strong)] ${
         onClick ? "cursor-pointer" : ""
       } ${className}`}
     >

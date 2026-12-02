@@ -15,7 +15,12 @@ import { Household, Expense, Chore } from "@/lib/types";
 import { formatINR } from "@/lib/format";
 import { splitExplainFallback } from "@/lib/ai/fallbacks";
 
-const MEMBER_COLORS = ["#C9A96A", "#7C9CC4", "#8DB59A", "#D9A79B"];
+const MEMBER_COLORS = [
+  "var(--person-1)",
+  "var(--person-2)",
+  "var(--person-3)",
+  "var(--rose)",
+];
 
 function getMemberColor(index: number): string {
   return MEMBER_COLORS[index % MEMBER_COLORS.length];
@@ -303,7 +308,7 @@ export default function HouseholdPage() {
             type="button"
             disabled={creatingHousehold}
             onClick={handleCreateDefaultHousehold}
-            className="min-h-[48px] rounded-[12px] bg-[var(--gold)] px-6 text-sm font-medium text-[#0B0B0C] hover:bg-[var(--gold-soft)] disabled:opacity-60"
+            className="min-h-[48px] rounded-[12px] bg-[var(--gold)] px-6 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--gold-soft)] disabled:opacity-60"
           >
             {creatingHousehold ? "Opening sample home…" : "Open sample home"}
           </button>
@@ -337,7 +342,7 @@ export default function HouseholdPage() {
         <p className="text-xs text-[var(--quiet)]">{household.name}</p>
         <h1 className="font-serif-display mt-1.5 text-[30px] md:text-[40px] text-[var(--cream)]">
           You pay{" "}
-          <span className="num-lining font-semibold text-[var(--gold)]">
+          <span className="num-lining font-semibold text-[var(--accent-text)]">
             {formatINR(yourShare)}
           </span>{" "}
           this month.
@@ -379,14 +384,14 @@ export default function HouseholdPage() {
                       <span className="font-medium">
                         {memberNameMap.get(t.to)?.split(" ")[0] || t.to}
                       </span>
-                      <span className="num-lining ml-2 font-semibold text-[var(--gold)]">
+                      <span className="num-lining ml-2 font-semibold text-[var(--accent-text)]">
                         {formatINR(t.amount)}
                       </span>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleSettleTransfer(t.from, t.to, t.amount)}
-                      className="min-h-[36px] shrink-0 rounded-[10px] bg-[var(--gold)] px-3 py-1.5 text-xs font-medium text-[#0B0B0C] transition-colors hover:bg-[var(--gold-soft)]"
+                      className="min-h-[36px] shrink-0 rounded-[10px] bg-[var(--gold)] px-3 py-1.5 text-xs font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--gold-soft)]"
                     >
                       Settle up
                     </button>
@@ -439,7 +444,7 @@ export default function HouseholdPage() {
                 </select>
                 <button
                   type="submit"
-                  className="inline-flex min-h-[44px] items-center gap-1 rounded-[12px] bg-[var(--surface-2)] border border-white/15 px-4 text-xs font-medium text-[var(--cream)] hover:border-white/30 whitespace-nowrap"
+                  className="inline-flex min-h-[44px] items-center gap-1 rounded-[12px] bg-[var(--surface-2)] border border-[var(--line-strong)] px-4 text-xs font-medium text-[var(--cream)] hover:border-[var(--accent-text)] whitespace-nowrap"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add</span>
@@ -495,7 +500,7 @@ export default function HouseholdPage() {
                   }}
                   className={`min-h-[34px] rounded-[8px] px-3 text-xs font-medium capitalize transition-colors ${
                     splitMode === m
-                      ? "bg-[var(--gold)] text-[#0B0B0C]"
+                      ? "bg-[var(--gold)] text-[var(--on-accent)]"
                       : "text-[var(--muted)] hover:text-[var(--cream)]"
                   }`}
                 >
@@ -609,7 +614,7 @@ export default function HouseholdPage() {
                 type="button"
                 disabled={explainingSplit}
                 onClick={handleExplainSplit}
-                className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-[var(--gold)] hover:underline"
+                className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-[var(--accent-text)] hover:underline"
               >
                 <span>
                   {explainingSplit ? "Explaining split…" : "Why this split?"}
@@ -659,8 +664,8 @@ export default function HouseholdPage() {
                   <span
                     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border ${
                       chore.done
-                        ? "border-[var(--good)] bg-[var(--good)] text-[#0B0B0C]"
-                        : "border-white/25"
+                        ? "border-[var(--good)] bg-[var(--good)] text-white"
+                        : "border-[var(--line-strong)]"
                     }`}
                   >
                     {chore.done && <Check className="h-3.5 w-3.5" />}
@@ -708,7 +713,7 @@ export default function HouseholdPage() {
           </select>
           <button
             type="submit"
-            className="inline-flex min-h-[44px] items-center gap-1 rounded-[12px] border border-white/15 bg-[var(--surface-2)] px-4 text-xs font-medium text-[var(--cream)] hover:border-white/30"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-[12px] border border-[var(--line-strong)] bg-[var(--surface-2)] px-4 text-xs font-medium text-[var(--cream)] hover:border-[var(--accent-text)]"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Add</span>

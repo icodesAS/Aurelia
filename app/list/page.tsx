@@ -324,7 +324,7 @@ export default function ListRoomPage() {
                 <button
                   type="button"
                   onClick={() => router.push("/explore")}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-[var(--gold)] px-3.5 py-1.5 text-xs font-medium text-[#0B0B0C]"
+                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-[10px] bg-[var(--gold)] px-3.5 py-1.5 text-xs font-medium text-[var(--on-accent)]"
                 >
                   <span>View</span>
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -344,7 +344,7 @@ export default function ListRoomPage() {
                   type="button"
                   disabled={publishing}
                   onClick={handlePublish}
-                  className="flex-1 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[12px] bg-[var(--gold)] px-5 text-sm font-medium text-[#0B0B0C] hover:bg-[var(--gold-soft)] disabled:opacity-60"
+                  className="flex-1 inline-flex min-h-[46px] items-center justify-center gap-2 rounded-[12px] bg-[var(--gold)] px-5 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--gold-soft)] disabled:opacity-60"
                 >
                   <Check className="h-4 w-4" />
                   <span>{publishing ? "Publishing…" : "Publish"}</span>
@@ -672,7 +672,7 @@ export default function ListRoomPage() {
                 type="button"
                 disabled={generating}
                 onClick={handleGenerate}
-                className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--gold)] px-6 text-sm font-medium text-[#0B0B0C] transition-colors hover:bg-[var(--gold-soft)] disabled:opacity-60"
+                className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--gold)] px-6 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--gold-soft)] disabled:opacity-60"
               >
                 {generating ? "Writing draft…" : "Write my listing"}
               </button>
@@ -707,8 +707,8 @@ export default function ListRoomPage() {
 
       {/* Mobile Preview Bottom Sheet */}
       {previewSheetOpen && (
-        <div className="fixed inset-0 z-50 flex items-end bg-black/70 backdrop-blur-sm lg:hidden">
-          <div className="max-h-[88vh] w-full overflow-y-auto rounded-t-[20px] border-t border-[var(--line)] bg-[#0B0B0C] p-5 pb-[calc(20px+env(safe-area-inset-bottom))]">
+        <div className="fixed inset-0 z-50 flex items-end bg-black/60 backdrop-blur-sm lg:hidden">
+          <div className="max-h-[88vh] w-full overflow-y-auto rounded-t-[20px] border-t border-[var(--line)] bg-[var(--ink)] p-5 pb-[calc(20px+env(safe-area-inset-bottom))]">
             <div className="mb-4 flex items-center justify-between">
               <span className="text-sm font-semibold text-[var(--cream)]">
                 Listing preview

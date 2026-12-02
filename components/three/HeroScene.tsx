@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, Sparkles } from "@react-three/drei";
+import { useTheme } from "next-themes";
 import * as THREE from "three";
 import Orb from "@/components/ui/Orb";
 
@@ -40,7 +41,17 @@ class WebGLErrorBoundary extends React.Component<
   }
 }
 
-function KineticOrbitalSculpture({ isMobile }: { isMobile: boolean }) {
+function KineticOrbitalSculpture({
+  isMobile,
+  isLight,
+}: {
+  isMobile: boolean;
+  isLight: boolean;
+}) {
+  const goldColor = isLight ? "#7F5F25" : "#C9A96E";
+  const roseColor = isLight ? "#7F5F25" : "#E7B7A8";
+  const ringOpacity = isLight ? 0.28 : 0.62;
+  const sparkleOpacity = isLight ? 0.34 : 0.9;
   const rootGroupRef = useRef<THREE.Group>(null);
   const goldOrbGroupRef = useRef<THREE.Group>(null);
   const roseOrbGroupRef = useRef<THREE.Group>(null);
@@ -147,10 +158,10 @@ function KineticOrbitalSculpture({ isMobile }: { isMobile: boolean }) {
   return (
     <group ref={rootGroupRef}>
       {/* Warm & Cool studio lighting rig */}
-      <ambientLight intensity={0.45} color="#F4EFE6" />
-      <hemisphereLight args={["#E8D5A8", "#121214", 0.7]} />
-      <pointLight position={[3.5, 3, 4]} intensity={22} color="#C9A96E" distance={14} />
-      <pointLight position={[-3.5, -2.5, 3]} intensity={14} color="#E7B7A8" distance={12} />
+      <ambientLight intensity={0.55} color="#F4EFE6" />
+      <hemisphereLight args={["#E8D5A8", "#121214", 0.75]} />
+      <pointLight position={[3.5, 3, 4]} intensity={26} color="#C9A96E" distance={14} />
+      <pointLight position={[-3.5, -2.5, 3]} intensity={18} color="#E7B7A8" distance={12} />
 
       {/* Drifting golden Sparkles from @react-three/drei */}
       <Sparkles
@@ -158,25 +169,25 @@ function KineticOrbitalSculpture({ isMobile }: { isMobile: boolean }) {
         scale={[9, 6, 5]}
         size={1.9}
         speed={0.28}
-        opacity={0.75}
-        color="#C9A96E"
+        opacity={sparkleOpacity}
+        color={goldColor}
       />
       <Sparkles
         count={isMobile ? 36 : 90}
         scale={[7, 5, 4]}
         size={1.3}
         speed={0.18}
-        opacity={0.5}
-        color="#E7B7A8"
+        opacity={isLight ? 0.18 : 0.5}
+        color={roseColor}
       />
 
-      {/* Additional 220 procedural stardust particles */}
+      {/* Additional stardust particles */}
       <points ref={dustPointsRef} geometry={dustGeometry}>
         <pointsMaterial
           size={0.028}
-          color="#E8D5A8"
+          color={goldColor}
           transparent
-          opacity={0.55}
+          opacity={isLight ? 0.2 : 0.55}
           sizeAttenuation
           depthWrite={false}
         />
@@ -189,9 +200,11 @@ function KineticOrbitalSculpture({ isMobile }: { isMobile: boolean }) {
           <mesh>
             <icosahedronGeometry args={[0.58, isMobile ? 2 : 5]} />
             <meshStandardMaterial
-              color="#C9A96E"
-              emissive="#C9A96E"
-              emissiveIntensity={0.48}
+              color={goldColor}
+              emissive={goldColor}
+              emissiveIntensity={isLight ? 0.22 : 0.62}
+              transparent={isLight}
+              opacity={isLight ? 0.30 : 1}
               roughness={0.18}
               metalness={0.85}
             />
@@ -200,23 +213,25 @@ function KineticOrbitalSculpture({ isMobile }: { isMobile: boolean }) {
           <mesh scale={1.12}>
             <icosahedronGeometry args={[0.58, 2]} />
             <meshStandardMaterial
-              color="#E8D5A8"
-              emissive="#C9A96E"
-              emissiveIntensity={0.25}
+              color={goldColor}
+              emissive={goldColor}
+              emissiveIntensity={isLight ? 0.14 : 0.34}
               wireframe
               transparent
-              opacity={0.32}
+              opacity={isLight ? 0.24 : 0.44}
               roughness={0.45}
               metalness={0.6}
             />
           </mesh>
           {/* Precision collar ring */}
           <mesh rotation={[Math.PI / 2.4, 0.3, 0]}>
-            <torusGeometry args={[0.78, 0.008, 16, 72]} />
+            <torusGeometry args={[0.78, 0.009, 16, 72]} />
             <meshStandardMaterial
-              color="#E8D5A8"
-              emissive="#C9A96E"
-              emissiveIntensity={0.6}
+              color={goldColor}
+              emissive={goldColor}
+              emissiveIntensity={isLight ? 0.22 : 0.72}
+              transparent={isLight}
+              opacity={isLight ? 0.35 : 1}
               roughness={0.2}
               metalness={0.9}
             />
@@ -230,9 +245,11 @@ function KineticOrbitalSculpture({ isMobile }: { isMobile: boolean }) {
           <mesh>
             <icosahedronGeometry args={[0.46, isMobile ? 2 : 5]} />
             <meshStandardMaterial
-              color="#E7B7A8"
-              emissive="#E7B7A8"
-              emissiveIntensity={0.42}
+              color={roseColor}
+              emissive={roseColor}
+              emissiveIntensity={isLight ? 0.18 : 0.54}
+              transparent={isLight}
+              opacity={isLight ? 0.26 : 1}
               roughness={0.22}
               metalness={0.78}
             />
@@ -240,22 +257,24 @@ function KineticOrbitalSculpture({ isMobile }: { isMobile: boolean }) {
           <mesh scale={1.14}>
             <icosahedronGeometry args={[0.46, 2]} />
             <meshStandardMaterial
-              color="#F4EFE6"
-              emissive="#E7B7A8"
-              emissiveIntensity={0.2}
+              color={roseColor}
+              emissive={roseColor}
+              emissiveIntensity={isLight ? 0.14 : 0.28}
               wireframe
               transparent
-              opacity={0.28}
+              opacity={isLight ? 0.20 : 0.38}
               roughness={0.5}
               metalness={0.5}
             />
           </mesh>
           <mesh rotation={[-Math.PI / 3, -0.4, 0]}>
-            <torusGeometry args={[0.64, 0.007, 16, 64]} />
+            <torusGeometry args={[0.64, 0.008, 16, 64]} />
             <meshStandardMaterial
-              color="#E7B7A8"
-              emissive="#E7B7A8"
-              emissiveIntensity={0.5}
+              color={roseColor}
+              emissive={roseColor}
+              emissiveIntensity={isLight ? 0.18 : 0.62}
+              transparent={isLight}
+              opacity={isLight ? 0.30 : 1}
               roughness={0.25}
               metalness={0.85}
             />
@@ -267,12 +286,12 @@ function KineticOrbitalSculpture({ isMobile }: { isMobile: boolean }) {
       <mesh ref={outerRingRef}>
         <torusGeometry args={[2.15, 0.38, 18, 72]} />
         <meshStandardMaterial
-          color="#C9A96E"
-          emissive="#C9A96E"
-          emissiveIntensity={0.18}
+          color={goldColor}
+          emissive={goldColor}
+          emissiveIntensity={0.22}
           wireframe
           transparent
-          opacity={0.14}
+          opacity={isLight ? 0.18 : 0.24}
           roughness={0.4}
           metalness={0.7}
         />
@@ -280,13 +299,13 @@ function KineticOrbitalSculpture({ isMobile }: { isMobile: boolean }) {
 
       {/* Inner Precision Astrolabe Ring */}
       <mesh ref={innerRingRef}>
-        <torusGeometry args={[1.65, 0.01, 16, 120]} />
+        <torusGeometry args={[1.65, 0.012, 16, 120]} />
         <meshStandardMaterial
-          color="#E8D5A8"
-          emissive="#C9A96E"
-          emissiveIntensity={0.45}
+          color={goldColor}
+          emissive={goldColor}
+          emissiveIntensity={isLight ? 0.22 : 0.58}
           transparent
-          opacity={0.45}
+          opacity={ringOpacity}
           roughness={0.2}
           metalness={0.9}
         />
@@ -294,13 +313,13 @@ function KineticOrbitalSculpture({ isMobile }: { isMobile: boolean }) {
 
       {/* Equatorial Rose Ring */}
       <mesh ref={equatorialRingRef} rotation={[Math.PI / 2.1, 0.15, 0]}>
-        <torusGeometry args={[2.55, 0.006, 12, 120]} />
+        <torusGeometry args={[2.55, 0.008, 12, 120]} />
         <meshStandardMaterial
-          color="#E7B7A8"
-          emissive="#E7B7A8"
-          emissiveIntensity={0.35}
+          color={roseColor}
+          emissive={roseColor}
+          emissiveIntensity={isLight ? 0.18 : 0.45}
           transparent
-          opacity={0.28}
+          opacity={isLight ? 0.24 : 0.42}
           roughness={0.3}
           metalness={0.8}
         />
@@ -310,8 +329,12 @@ function KineticOrbitalSculpture({ isMobile }: { isMobile: boolean }) {
 }
 
 export default function HeroScene() {
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === "light";
   const [canRenderWebGL, setCanRenderWebGL] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [inView, setInView] = useState(true);
+  const containerRef = useRef<HTMLDivElement>(null);
   const canvasCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
@@ -338,15 +361,30 @@ export default function HeroScene() {
     };
   }, []);
 
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => setInView(entry.isIntersecting),
+      { threshold: 0.05 }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [canRenderWebGL]);
+
   if (!canRenderWebGL) {
     return <HeroOrbFallback />;
   }
 
   return (
-    <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+    <div
+      ref={containerRef}
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+    >
       <WebGLErrorBoundary>
         <Suspense fallback={<HeroOrbFallback />}>
           <Canvas
+            frameloop={inView ? "always" : "never"}
             dpr={[1, 1.5]}
             gl={{ antialias: true, powerPreference: "high-performance", alpha: true }}
             camera={{ position: [0, 0, 6.2], fov: 45 }}
@@ -361,7 +399,7 @@ export default function HeroScene() {
               };
             }}
           >
-            <KineticOrbitalSculpture isMobile={isMobile} />
+            <KineticOrbitalSculpture isMobile={isMobile} isLight={isLight} />
           </Canvas>
         </Suspense>
       </WebGLErrorBoundary>

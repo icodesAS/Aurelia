@@ -295,7 +295,7 @@ export default function ListingDetailPage() {
                   key={am}
                   className="flex items-center gap-2 text-sm text-[var(--muted)]"
                 >
-                  <Check className="h-3.5 w-3.5 shrink-0 text-[var(--gold)]" />
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" />
                   <span>{am}</span>
                 </div>
               ))}
@@ -314,10 +314,10 @@ export default function ListingDetailPage() {
                   <Link
                     key={resUser.id}
                     href={`/people/${resUser.id}`}
-                    className="flex min-h-[64px] items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--surface)] px-4 py-3 transition-colors hover:border-white/15"
+                    className="card-surface flex min-h-[64px] items-center justify-between gap-3 rounded-[16px] px-4 py-3 transition-colors hover:border-[var(--line-strong)]"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[var(--surface-2)] text-xs font-semibold text-[var(--cream)]">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--line-strong)] bg-[var(--surface-2)] text-xs font-semibold text-[var(--cream)]">
                         {resUser.displayName[0]}
                       </div>
                       <div className="min-w-0">
@@ -359,7 +359,7 @@ export default function ListingDetailPage() {
               type="button"
               disabled={movingIn}
               onClick={handleMoveInDemo}
-              className="mt-5 flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--gold)] px-5 py-3 text-sm font-medium text-[#0B0B0C] transition-colors hover:bg-[var(--gold-soft)] disabled:opacity-60"
+              className="mt-5 flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--gold)] px-5 py-3 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--gold-soft)] disabled:opacity-60"
             >
               {movingIn ? "Setting up home…" : "Move in"}
             </button>
@@ -368,7 +368,7 @@ export default function ListingDetailPage() {
       </div>
 
       {/* Mobile Sticky Bottom Bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-between gap-4 border-t border-[var(--line)] bg-[#0B0B0C]/95 px-5 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-between gap-4 border-t border-[var(--line)] bg-[var(--ink)]/95 px-5 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden">
         <div>
           <p className="num-lining text-lg font-semibold text-[var(--cream)]">
             {formatINR(listing.askingRent)}
@@ -381,7 +381,7 @@ export default function ListingDetailPage() {
           type="button"
           disabled={movingIn}
           onClick={handleMoveInDemo}
-          className="min-h-[46px] rounded-[12px] bg-[var(--gold)] px-6 py-2.5 text-sm font-medium text-[#0B0B0C] transition-colors hover:bg-[var(--gold-soft)] disabled:opacity-60"
+          className="min-h-[46px] rounded-[12px] bg-[var(--gold)] px-6 py-2.5 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--gold-soft)] disabled:opacity-60"
         >
           {movingIn ? "Setting up…" : "Move in"}
         </button>

@@ -150,7 +150,8 @@ export default function ExplorePage() {
           className="font-serif-display text-[32px] md:text-[42px] text-[var(--cream)]"
           style={{ textWrap: "balance" }}
         >
-          Find a home in plain words
+          Find a home in{" "}
+          <span className="italic text-[var(--accent-text)]">plain words</span>
         </h1>
         <p className="mt-1.5 text-sm text-[var(--muted)]">
           Describe what you need and we&apos;ll rank homes by fit and housemates.
@@ -163,7 +164,7 @@ export default function ExplorePage() {
           }}
           className="mt-5"
         >
-          <div className="relative flex items-center rounded-[12px] border border-[var(--line)] bg-[var(--surface-2)] pr-1.5 transition-colors focus-within:border-white/25">
+          <div className="relative flex items-center rounded-[12px] border border-[var(--line)] bg-[var(--surface-2)] pr-1.5 transition-colors focus-within:border-[var(--line-strong)]">
             <Search className="ml-3.5 h-4 w-4 shrink-0 text-[var(--quiet)]" />
             <input
               type="text"
@@ -186,21 +187,21 @@ export default function ExplorePage() {
               type="submit"
               disabled={searching}
               aria-label="Find homes"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--gold)] text-[#0B0B0C] transition-colors hover:bg-[var(--gold-soft)] disabled:opacity-60"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] bg-[var(--gold)] text-[var(--on-accent)] transition-colors hover:bg-[var(--gold-soft)] disabled:opacity-60"
             >
               <ArrowRight className="h-4 w-4" />
             </button>
           </div>
         </form>
 
-        {/* Sideways scrolling chips */}
-        <div className="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:justify-center">
+        {/* Sideways scrolling chips on mobile, wrapped centered row on desktop */}
+        <div className="mt-3 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 md:flex-wrap md:justify-center md:overflow-visible">
           {EXAMPLE_QUERIES.map((example) => (
             <button
               key={example}
               type="button"
               onClick={() => runConciergeSearch(example)}
-              className="min-h-[36px] shrink-0 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs text-[var(--muted)] transition-colors hover:border-white/20 hover:text-[var(--cream)] whitespace-nowrap"
+              className="min-h-[36px] shrink-0 rounded-[12px] border border-[var(--line)] bg-[var(--surface)] px-3 py-1.5 text-xs text-[var(--muted)] transition-colors hover:border-[var(--line-strong)] hover:text-[var(--cream)] whitespace-nowrap"
             >
               {example}
             </button>
@@ -262,7 +263,7 @@ export default function ExplorePage() {
               <Link
                 key={listing.id}
                 href={`/explore/${listing.id}`}
-                className="group overflow-hidden rounded-[16px] border border-[var(--line)] bg-[var(--surface)] transition-colors hover:border-white/15"
+                className="card-surface photo-zoom group overflow-hidden rounded-[16px] transition-colors hover:border-[var(--line-strong)] active:scale-[0.985]"
               >
                 <GradientCover
                   seed={listing.gradientSeed}
@@ -272,7 +273,7 @@ export default function ExplorePage() {
                 />
 
                 <div className="p-4">
-                  <div className="flex items-baseline justify-between gap-2">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="num-lining text-base font-semibold text-[var(--cream)]">
                       {formatINR(listing.askingRent)}
                       <span className="text-xs font-normal text-[var(--quiet)]">
@@ -280,12 +281,17 @@ export default function ExplorePage() {
                         / mo
                       </span>
                     </span>
-                    <span className="text-xs text-[var(--quiet)]">
-                      {listing.bhk}BHK
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="rounded-[8px] bg-[var(--gold)]/12 px-2 py-0.5 text-[11px] font-medium capitalize text-[var(--accent-text)]">
+                        {listing.foodRule === "veg_only" ? "Veg-only" : listing.vibe}
+                      </span>
+                      <span className="text-xs text-[var(--quiet)]">
+                        {listing.bhk}BHK
+                      </span>
+                    </div>
                   </div>
 
-                  <h3 className="mt-1.5 text-[17px] font-semibold leading-snug text-[var(--cream)] group-hover:text-[var(--gold-soft)]">
+                  <h3 className="mt-1.5 text-[17px] font-semibold leading-snug text-[var(--cream)] group-hover:text-[var(--accent-text)]">
                     {listing.title}
                   </h3>
 
@@ -296,7 +302,13 @@ export default function ExplorePage() {
                   <p className="mt-2.5 text-xs text-[var(--quiet)]">
                     {residentCompat != null ? (
                       <>
-                        <span className="num-lining font-medium text-[var(--gold)]">
+                        <span
+                          className={`num-lining font-semibold ${
+                            residentCompat >= 75
+                              ? "text-[var(--good)]"
+                              : "text-[var(--accent-text)]"
+                          }`}
+                        >
                           {residentCompat}%
                         </span>{" "}
                         match with housemates

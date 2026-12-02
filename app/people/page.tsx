@@ -44,7 +44,8 @@ export default function PeoplePage() {
             className="font-serif-display text-[32px] md:text-[42px] text-[var(--cream)]"
             style={{ textWrap: "balance" }}
           >
-            People who match your rhythm
+            People who match your{" "}
+            <span className="italic text-[var(--accent-text)]">rhythm</span>
           </h1>
           <p className="mt-1.5 text-sm text-[var(--muted)]">
             Scored across sleep, cleanliness, food, guests, and noise.
@@ -53,7 +54,7 @@ export default function PeoplePage() {
 
         <Link
           href="/onboarding"
-          className="inline-flex min-h-[44px] w-fit items-center rounded-[12px] border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-medium text-[var(--cream)] transition-colors hover:border-white/20 whitespace-nowrap"
+          className="card-surface inline-flex min-h-[44px] w-fit items-center rounded-[12px] px-4 text-xs font-medium text-[var(--cream)] transition-colors hover:border-[var(--line-strong)] whitespace-nowrap"
         >
           Update quiz
         </Link>
@@ -73,7 +74,7 @@ export default function PeoplePage() {
               }}
               className={`min-h-[38px] shrink-0 rounded-[12px] border px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
                 active
-                  ? "border-white/20 bg-[var(--surface-2)] text-[var(--cream)]"
+                  ? "border-[var(--gold)] bg-[var(--gold)] text-[var(--on-accent)]"
                   : "border-transparent bg-transparent text-[var(--quiet)] hover:text-[var(--cream)]"
               }`}
             >
@@ -86,16 +87,23 @@ export default function PeoplePage() {
       {/* Today's best match (Hinge style) */}
       {bestMatch && (
         <div className="mt-6">
-          <p className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--quiet)]">
+          <p className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--accent-text)]">
             Today&apos;s best match
           </p>
           <Link
             href={`/people/${bestMatch.person.id}`}
-            className="block rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-5 transition-colors hover:border-white/15 md:p-6"
+            className="card-surface block rounded-[16px] border-[var(--gold)]/35 p-5 transition-colors hover:border-[var(--accent-text)] md:p-6"
           >
             <div className="flex items-start justify-between gap-4">
               <div className="flex items-start gap-3.5 min-w-0">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--surface-2)] border border-white/10 text-sm font-semibold text-[var(--cream)]">
+                <div
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white shadow-sm"
+                  style={{
+                    background: `linear-gradient(135deg, hsl(${bestMatch.person.hue} 48% 50%), hsl(${
+                      (bestMatch.person.hue + 28) % 360
+                    } 44% 38%))`,
+                  }}
+                >
                   {bestMatch.person.displayName
                     .split(" ")
                     .map((n) => n[0])
@@ -118,8 +126,10 @@ export default function PeoplePage() {
               &ldquo;{bestMatch.person.bio}&rdquo;
             </p>
 
-            <div className="mt-4 flex items-center justify-between border-t border-[var(--line)] pt-3 text-xs text-[var(--cream)]">
-              <span>{bestMatch.result.label}</span>
+            <div className="mt-4 flex items-center justify-between border-t border-[var(--line)] pt-3 text-xs">
+              <span className="font-medium text-[var(--accent-text)]">
+                {bestMatch.result.label}
+              </span>
               <span className="inline-flex items-center gap-1 text-[var(--muted)]">
                 <span>See why you match</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -143,11 +153,18 @@ export default function PeoplePage() {
               <Link
                 key={person.id}
                 href={`/people/${person.id}`}
-                className="flex flex-col justify-between rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-5 transition-colors hover:border-white/15"
+                className="card-surface flex flex-col justify-between rounded-[16px] p-5 transition-colors hover:border-[var(--line-strong)]"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-start gap-3 min-w-0">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[var(--surface-2)] text-xs font-semibold text-[var(--cream)]">
+                    <div
+                      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-xs font-semibold text-white shadow-sm"
+                      style={{
+                        background: `linear-gradient(135deg, hsl(${person.hue} 48% 50%), hsl(${
+                          (person.hue + 28) % 360
+                        } 44% 38%))`,
+                      }}
+                    >
                       {initials}
                     </div>
                     <div className="min-w-0">
@@ -176,7 +193,7 @@ export default function PeoplePage() {
           <button
             type="button"
             onClick={() => setShowAll(true)}
-            className="min-h-[44px] rounded-[12px] border border-[var(--line)] bg-[var(--surface)] px-5 py-2.5 text-xs font-medium text-[var(--cream)] transition-colors hover:border-white/20"
+            className="card-surface min-h-[44px] rounded-[12px] px-5 py-2.5 text-xs font-medium text-[var(--cream)] transition-colors hover:border-[var(--line-strong)]"
           >
             See more people ({otherMatches.length - 3} more)
           </button>

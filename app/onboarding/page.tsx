@@ -251,7 +251,7 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => setStep(1)}
-                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--gold)] px-6 text-sm font-medium text-[#0B0B0C] hover:bg-[var(--gold-soft)] sm:w-auto"
+                className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-[12px] bg-[var(--gold)] px-6 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--gold-soft)] sm:w-auto"
               >
                 <span>Continue</span>
                 <ArrowRight className="h-4 w-4" />
@@ -310,8 +310,8 @@ export default function OnboardingPage() {
                           <div
                             className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
                               selected
-                                ? "border-[var(--gold)] bg-[var(--gold)] text-[#0B0B0C]"
-                                : "border-white/20"
+                                ? "border-[var(--gold)] bg-[var(--gold)] text-[var(--on-accent)]"
+                                : "border-[var(--line-strong)]"
                             }`}
                           >
                             {selected && <Check className="h-3 w-3" />}
@@ -393,7 +393,7 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={handleFinishQuiz}
-                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--gold)] px-6 text-sm font-medium text-[#0B0B0C] hover:bg-[var(--gold-soft)] sm:w-auto"
+                className="inline-flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--gold)] px-6 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--gold-soft)] sm:w-auto"
               >
                 See my matches
               </button>
@@ -448,7 +448,7 @@ export default function OnboardingPage() {
                 <button
                   type="button"
                   onClick={() => router.push("/people")}
-                  className="min-h-[48px] flex-1 rounded-[12px] bg-[var(--gold)] px-6 text-sm font-medium text-[#0B0B0C] hover:bg-[var(--gold-soft)]"
+                  className="min-h-[48px] flex-1 rounded-[12px] bg-[var(--gold)] px-6 text-sm font-medium text-[var(--on-accent)] hover:bg-[var(--gold-soft)]"
                 >
                   See matches
                 </button>

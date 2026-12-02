@@ -20,7 +20,9 @@ export default function GradientCover({
     <div
       className={`relative w-full overflow-hidden bg-[var(--surface-2)] ${className}`}
       style={{
-        background: "linear-gradient(145deg, #191714 0%, #25201A 100%)",
+        background: "linear-gradient(145deg, #27221B 0%, #3A3227 100%)",
+        outline: "var(--photo-outline)",
+        outlineOffset: "-1px",
       }}
     >
       {coverImage && !imgFailed && (

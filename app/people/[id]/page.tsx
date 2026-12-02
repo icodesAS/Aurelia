@@ -205,7 +205,7 @@ export default function MatchRevealPage() {
         {personListing && (
           <Link
             href={`/explore/${personListing.id}`}
-            className="inline-flex min-h-[44px] items-center text-xs font-medium text-[var(--gold)] hover:underline"
+            className="inline-flex min-h-[44px] items-center text-xs font-medium text-[var(--accent-text)] hover:underline"
           >
             View flat
           </Link>
@@ -227,7 +227,7 @@ export default function MatchRevealPage() {
           {displayScore}%
         </div>
 
-        <p className="mt-2 text-sm font-medium text-[var(--gold)]">
+        <p className="mt-2 text-sm font-medium text-[var(--accent-text)]">
           {matchResult.label}
         </p>
 
@@ -311,16 +311,16 @@ export default function MatchRevealPage() {
                         {simPct}%
                       </span>
                     </div>
-                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[var(--ring-track)]">
                       <div
                         className="h-full rounded-full transition-all duration-300"
                         style={{
                           width: `${simPct}%`,
                           backgroundColor:
                             simPct >= 70
-                              ? "var(--gold)"
+                              ? "var(--accent-text)"
                               : simPct >= 50
-                              ? "rgba(245,242,236,0.5)"
+                              ? "var(--muted)"
                               : "var(--rose)",
                         }}
                       />
@@ -341,7 +341,7 @@ export default function MatchRevealPage() {
             type="button"
             disabled={formingHousehold}
             onClick={handleFormHousehold}
-            className="min-h-[48px] rounded-[12px] bg-[var(--gold)] px-6 py-3 text-sm font-medium text-[#0B0B0C] transition-colors hover:bg-[var(--gold-soft)] disabled:opacity-60"
+            className="min-h-[48px] rounded-[12px] bg-[var(--gold)] px-6 py-3 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--gold-soft)] disabled:opacity-60"
           >
             {formingHousehold
               ? "Setting up home…"
@@ -351,12 +351,12 @@ export default function MatchRevealPage() {
       </motion.div>
 
       {/* Mobile sticky bottom action bar */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--line)] bg-[#0B0B0C]/95 px-5 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden">
+      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[var(--line)] bg-[var(--ink)]/95 px-5 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden">
         <button
           type="button"
           disabled={formingHousehold}
           onClick={handleFormHousehold}
-          className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--gold)] px-5 py-3 text-sm font-medium text-[#0B0B0C] transition-colors hover:bg-[var(--gold-soft)] disabled:opacity-60"
+          className="flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--gold)] px-5 py-3 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--gold-soft)] disabled:opacity-60"
         >
           {formingHousehold
             ? "Setting up home…"

@@ -74,7 +74,7 @@ export default function LoginPage() {
               type="button"
               disabled={busy !== null}
               onClick={handleGoogleSignIn}
-              className="flex min-h-[48px] w-full items-center justify-between rounded-[12px] bg-[var(--gold)] px-4 py-3 text-sm font-medium text-[#0B0B0C] transition-colors hover:bg-[var(--gold-soft)] disabled:opacity-60"
+              className="flex min-h-[48px] w-full items-center justify-between rounded-[12px] bg-[var(--gold)] px-4 py-3 text-sm font-medium text-[var(--on-accent)] transition-colors hover:bg-[var(--gold-soft)] disabled:opacity-60"
             >
               <span className="inline-flex items-center gap-2.5">
                 <Chrome className="h-4 w-4" />

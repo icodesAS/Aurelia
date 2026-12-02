@@ -40,9 +40,9 @@ export default function FitBadge({
 
   const strokeColor =
     score >= 70
-      ? "var(--gold)"
+      ? "var(--accent-text)"
       : score >= 55
-      ? "rgba(245, 242, 236, 0.55)"
+      ? "var(--muted)"
       : "var(--rose)";
 
   const textSizeClass = size <= 48 ? "text-xs" : "text-sm";
@@ -64,7 +64,7 @@ export default function FitBadge({
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="rgba(255, 255, 255, 0.08)"
+            stroke="var(--ring-track)"
             strokeWidth={strokeWidth}
           />
           <circle
