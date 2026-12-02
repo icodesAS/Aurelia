@@ -6,7 +6,7 @@
 AI-powered shared-living platform that matches roommates by lifestyle compatibility before matching them with a home.
 
 <p align="center">
-  <a href="https://aurelia-amans1.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-aurelia--amans1.vercel.app-C9A96E?style=for-the-badge&logo=vercel&logoColor=black" alt="Live Demo" /></a>
+  <a href="https://aurelia-wheat-three.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-aurelia--wheat--three.vercel.app-C9A96E?style=for-the-badge&logo=vercel&logoColor=black" alt="Live Demo" /></a>
   <img src="https://img.shields.io/badge/Next.js-15-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 15" />
   <img src="https://img.shields.io/badge/Three.js-R3F_v9-111111?style=for-the-badge&logo=threedotjs&logoColor=white" alt="Three.js" />
   <img src="https://img.shields.io/badge/Gemini-AI-4285F4?style=for-the-badge&logo=google&logoColor=white" alt="Gemini AI" />
