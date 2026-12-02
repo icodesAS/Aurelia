@@ -71,7 +71,17 @@ export default function NavBar() {
   const router = useRouter();
   const { user, profile, logout } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent) => {
@@ -94,9 +104,23 @@ export default function NavBar() {
   const displayName = profile?.displayName || user?.displayName || "Guest";
   const initial = displayName.charAt(0).toUpperCase();
 
+  const isLanding = pathname === "/";
+  const headerGlass = !isLanding || scrolled;
+
   return (
     <>
-      <header className="sticky top-0 z-40 h-14 border-b border-[var(--line)] bg-[var(--ink)]/92 backdrop-blur-xl">
+      <header
+        className={`sticky top-0 z-40 h-14 transition-[background-color,border-color,backdrop-filter] duration-[180ms] ease-out ${
+          headerGlass
+            ? "border-b border-[var(--line)] backdrop-blur-[12px]"
+            : "border-b border-transparent bg-transparent"
+        }`}
+        style={
+          headerGlass
+            ? { backgroundColor: "color-mix(in srgb, var(--ink) 80%, transparent)" }
+            : undefined
+        }
+      >
         <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-4 px-4 md:px-6">
           {/* Brand mark: minimal orbital emblem + two-tone wordmark */}
           <Link

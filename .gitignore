@@ -6,8 +6,12 @@
 # testing, mcp & snapshots
 /coverage
 /.playwright-mcp/
+/.playwright/
+/playwright/.cache/
 /test-results/
 /playwright-report/
+/ui-audit-screenshots/
+/screenshots/
 
 # next.js build
 /.next/

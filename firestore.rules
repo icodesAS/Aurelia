@@ -97,5 +97,18 @@ service cloud.firestore {
       allow update: if isSignedIn() && isValidId(householdId) && isValidHousehold(incoming()) && existing().ownerUid == request.auth.uid && incoming().ownerUid == existing().ownerUid && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['expenses', 'chores', 'totalRent', 'members', 'name']);
       allow delete: if isSignedIn() && isValidId(householdId) && existing().ownerUid == request.auth.uid;
     }
+
+    match /newsletter/{docId} {
+      allow create: if incoming().keys().hasAll(['email', 'createdAt', 'source'])
+        && incoming().keys().hasOnly(['email', 'createdAt', 'source'])
+        && incoming().email is string
+        && incoming().email.size() >= 3
+        && incoming().email.size() <= 160
+        && incoming().email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$')
+        && incoming().createdAt is timestamp
+        && incoming().source is string
+        && incoming().source == 'landing';
+      allow read, update, delete: if false;
+    }
   }
 }
