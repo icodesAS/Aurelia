@@ -2,20 +2,17 @@
 
 import React, { useMemo, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { motion } from "motion/react";
-import { Sparkles, SlidersHorizontal, ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { seedUsers } from "@/lib/seed";
 import { scoreMatch } from "@/lib/match";
 import { DEFAULT_QUIZ_ANSWERS } from "@/lib/quiz";
-import TiltCard from "@/components/ui/TiltCard";
 import FitBadge from "@/components/ui/FitBadge";
 
 export default function PeoplePage() {
-  const router = useRouter();
   const { profile } = useAuth();
   const [selectedCity, setSelectedCity] = useState<string>("all");
+  const [showAll, setShowAll] = useState(false);
 
   const activeAnswers = profile?.answers ?? DEFAULT_QUIZ_ANSWERS;
 
@@ -34,173 +31,157 @@ export default function PeoplePage() {
   }, [activeAnswers, selectedCity]);
 
   const cities = ["all", "Rajpura", "Chandigarh", "Mohali", "Zirakpur"];
+  const bestMatch = rankedPeople[0] ?? null;
+  const otherMatches = rankedPeople.slice(1);
+  const visibleOthers = showAll ? otherMatches : otherMatches.slice(0, 3);
 
   return (
-    <div className="mx-auto max-w-[1200px] px-6 py-14">
+    <div className="mx-auto max-w-[1120px] px-5 py-8 md:px-6 md:py-12">
       {/* Header */}
-      <div className="flex flex-col justify-between gap-6 border-b border-[var(--line)] pb-10 md:flex-row md:items-end">
+      <div className="flex flex-col justify-between gap-4 border-b border-[var(--line)] pb-6 md:flex-row md:items-end">
         <div>
-          <p className="text-xs tracking-[0.2em] uppercase text-[var(--gold-soft)]">
-            DETERMINISTIC COMPATIBILITY ENGINE
-          </p>
           <h1
-            className="font-serif-display mt-3 text-4xl md:text-5xl text-[var(--cream)]"
+            className="font-serif-display text-[32px] md:text-[42px] text-[var(--cream)]"
             style={{ textWrap: "balance" }}
           >
-            People who share your daily rhythm.
+            People who match your rhythm
           </h1>
-          <p className="mt-2.5 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
-            Every compatibility score below is calculated transparently from your
-            7 lifestyle dimensions. Click any person to experience the cinematic
-            Match Reveal and Gemini&apos;s honest breakdown.
+          <p className="mt-1.5 text-sm text-[var(--muted)]">
+            Scored across sleep, cleanliness, food, guests, and noise.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href="/onboarding"
-            className="inline-flex items-center gap-2 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] px-4 py-2.5 text-xs font-medium text-[var(--cream)] transition-colors hover:border-[var(--gold)]/50 whitespace-nowrap"
-          >
-            <SlidersHorizontal className="h-3.5 w-3.5 text-[var(--gold)]" />
-            <span>Adjust My Quiz Answers</span>
-          </Link>
-        </div>
+        <Link
+          href="/onboarding"
+          className="inline-flex min-h-[44px] w-fit items-center rounded-[12px] border border-[var(--line)] bg-[var(--surface)] px-4 text-xs font-medium text-[var(--cream)] transition-colors hover:border-white/20 whitespace-nowrap"
+        >
+          Update quiz
+        </Link>
       </div>
 
-      {/* Filter Bar (Functional segmented buttons) */}
-      <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap items-center gap-1.5 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] p-1.5">
-          {cities.map((c) => {
-            const active = selectedCity === c;
-            return (
-              <button
-                key={c}
-                type="button"
-                onClick={() => setSelectedCity(c)}
-                className={`rounded-[10px] px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
-                  active
-                    ? "bg-[var(--gold)] text-[#0A0A0B]"
-                    : "text-[var(--muted)] hover:text-[var(--cream)]"
-                }`}
-              >
-                {c === "all" ? "All Cities" : c}
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="text-xs text-[var(--muted)]">
-          <span>Matching for </span>
-          <span className="text-[var(--cream)] font-medium">
-            {profile?.displayName || "Guest Profile"}
-          </span>
-          {profile?.persona && (
-            <>
-              <span aria-hidden="true"> · </span>
-              <span className="text-[var(--gold-soft)]">{profile.persona.name}</span>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* People Grid */}
-      <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {rankedPeople.map(({ person, result }, index) => {
-          const isTopMatch = index === 0;
-          const initials = person.displayName
-            .split(" ")
-            .map((n) => n[0])
-            .join("")
-            .slice(0, 2);
-
+      {/* City filter row */}
+      <div className="mt-6 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        {cities.map((c) => {
+          const active = selectedCity === c;
           return (
-            <motion.div
-              key={person.id}
-              initial={{ opacity: 0, y: 16 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{
-                duration: 0.5,
-                delay: index * 0.06,
-                ease: [0.22, 1, 0.36, 1],
+            <button
+              key={c}
+              type="button"
+              onClick={() => {
+                setSelectedCity(c);
+                setShowAll(false);
               }}
+              className={`min-h-[38px] shrink-0 rounded-[12px] border px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap ${
+                active
+                  ? "border-white/20 bg-[var(--surface-2)] text-[var(--cream)]"
+                  : "border-transparent bg-transparent text-[var(--quiet)] hover:text-[var(--cream)]"
+              }`}
             >
-              <TiltCard
-                glowGold={isTopMatch}
-                onClick={() => router.push(`/people/${person.id}`)}
-                className="h-full p-6 flex flex-col justify-between"
-              >
-                <div>
-                  {/* Top row: Avatar + Name + FitBadge */}
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="flex items-center gap-3.5 min-w-0">
-                      <div
-                        className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-[#0A0A0B] shadow-md"
-                        style={{
-                          background: `linear-gradient(135deg, hsl(${person.hue} 70% 62%), hsl(${
-                            (person.hue + 40) % 360
-                          } 70% 45%))`,
-                        }}
-                      >
-                        {initials}
-                      </div>
-                      <div className="min-w-0">
-                        {isTopMatch && (
-                          <p className="text-[11px] font-medium text-[var(--gold)]">
-                            Top Match
-                          </p>
-                        )}
-                        <h2 className="font-serif-display truncate text-2xl text-[var(--cream)]">
-                          {person.displayName}
-                        </h2>
-                        <div className="mt-0.5 flex items-center gap-1.5 text-xs text-[var(--muted)]">
-                          <span>{person.age}</span>
-                          <span aria-hidden="true">·</span>
-                          <span className="truncate">{person.occupation}</span>
-                          <span aria-hidden="true">·</span>
-                          <span>{person.city}</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <FitBadge
-                      score={result.score}
-                      size={56}
-                      label={result.label}
-                    />
-                  </div>
-
-                  {/* Bio */}
-                  <p className="mt-4 text-sm leading-relaxed text-[var(--cream)]/90">
-                    &ldquo;{person.bio}&rdquo;
-                  </p>
-                </div>
-
-                {/* Aligned dimensions summary (clean unboxed metadata + action) */}
-                <div className="mt-6 border-t border-[var(--line)] pt-4">
-                  <div className="flex items-center justify-between gap-2 text-xs text-[var(--muted)]">
-                    <div className="truncate">
-                      <span className="text-[var(--gold-soft)]">Aligned: </span>
-                      <span>
-                        {result.aligned.length > 0
-                          ? result.aligned
-                              .slice(0, 2)
-                              .map((d) => d.label)
-                              .join(" · ")
-                          : "Complementary routines"}
-                      </span>
-                    </div>
-                    <span className="inline-flex items-center gap-1 text-[var(--gold)] font-medium shrink-0">
-                      <Sparkles className="h-3.5 w-3.5" />
-                      <span>Reveal</span>
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </span>
-                  </div>
-                </div>
-              </TiltCard>
-            </motion.div>
+              {c === "all" ? "All cities" : c}
+            </button>
           );
         })}
       </div>
+
+      {/* Today's best match (Hinge style) */}
+      {bestMatch && (
+        <div className="mt-6">
+          <p className="mb-2.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[var(--quiet)]">
+            Today&apos;s best match
+          </p>
+          <Link
+            href={`/people/${bestMatch.person.id}`}
+            className="block rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-5 transition-colors hover:border-white/15 md:p-6"
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex items-start gap-3.5 min-w-0">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[var(--surface-2)] border border-white/10 text-sm font-semibold text-[var(--cream)]">
+                  {bestMatch.person.displayName
+                    .split(" ")
+                    .map((n) => n[0])
+                    .join("")
+                    .slice(0, 2)}
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-lg font-semibold leading-snug text-[var(--cream)]">
+                    {bestMatch.person.displayName}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-[var(--muted)]">
+                    {bestMatch.person.city} · {bestMatch.person.age}
+                  </p>
+                </div>
+              </div>
+              <FitBadge score={bestMatch.result.score} size={52} />
+            </div>
+
+            <p className="mt-4 text-sm leading-relaxed text-[var(--muted)]">
+              &ldquo;{bestMatch.person.bio}&rdquo;
+            </p>
+
+            <div className="mt-4 flex items-center justify-between border-t border-[var(--line)] pt-3 text-xs text-[var(--cream)]">
+              <span>{bestMatch.result.label}</span>
+              <span className="inline-flex items-center gap-1 text-[var(--muted)]">
+                <span>See why you match</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </div>
+          </Link>
+        </div>
+      )}
+
+      {/* Other matches: clean 2-line cards */}
+      {visibleOthers.length > 0 && (
+        <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-5">
+          {visibleOthers.map(({ person, result }) => {
+            const initials = person.displayName
+              .split(" ")
+              .map((n) => n[0])
+              .join("")
+              .slice(0, 2);
+
+            return (
+              <Link
+                key={person.id}
+                href={`/people/${person.id}`}
+                className="flex flex-col justify-between rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-5 transition-colors hover:border-white/15"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[var(--surface-2)] text-xs font-semibold text-[var(--cream)]">
+                      {initials}
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="text-[16px] font-semibold leading-snug text-[var(--cream)]">
+                        {person.displayName}
+                      </h3>
+                      <p className="text-xs text-[var(--quiet)]">
+                        {person.city}
+                      </p>
+                    </div>
+                  </div>
+                  <FitBadge score={result.score} size={46} />
+                </div>
+
+                <p className="mt-3.5 line-clamp-2 text-sm leading-relaxed text-[var(--muted)]">
+                  &ldquo;{person.bio}&rdquo;
+                </p>
+              </Link>
+            );
+          })}
+        </div>
+      )}
+
+      {!showAll && otherMatches.length > 3 && (
+        <div className="mt-6 flex justify-center">
+          <button
+            type="button"
+            onClick={() => setShowAll(true)}
+            className="min-h-[44px] rounded-[12px] border border-[var(--line)] bg-[var(--surface)] px-5 py-2.5 text-xs font-medium text-[var(--cream)] transition-colors hover:border-white/20"
+          >
+            See more people ({otherMatches.length - 3} more)
+          </button>
+        </div>
+      )}
     </div>
   );
 }

@@ -46,7 +46,8 @@ export function rankListings(
   listings: Listing[],
   f: Filters,
   you: QuizAnswers | null,
-  seedUsers: SeedUser[]
+  seedUsers: SeedUser[],
+  limit = 10
 ): RankedListing[] {
   // 2.1 Hard exclusion
   const eligible = listings.filter((listing) => {
@@ -223,10 +224,11 @@ export function rankListings(
       if (listing.furnished) reasons.push("Furnished");
     }
 
-    const fit =
+    const rawFit =
       residentCompat != null
         ? Math.round(0.6 * constraintScore * 100 + 0.4 * residentCompat)
         : Math.round(constraintScore * 100);
+    const fit = Math.min(97, rawFit);
 
     return {
       listing,
@@ -243,5 +245,5 @@ export function rankListings(
     return a.listing.askingRent - b.listing.askingRent;
   });
 
-  return ranked.slice(0, 6);
+  return ranked.slice(0, limit);
 }

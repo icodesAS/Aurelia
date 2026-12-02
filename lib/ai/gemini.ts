@@ -3,7 +3,7 @@ import { GoogleGenAI } from "@google/genai";
 
 const PRIMARY = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
 const FALLBACK = process.env.GEMINI_FALLBACK_MODEL ?? "gemini-3.5-flash-lite";
-const TIMEOUT_MS = 16000;
+const TIMEOUT_MS = 10000;
 
 export type GeminiInput =
   | string

@@ -6,7 +6,41 @@ import { Float, Sparkles } from "@react-three/drei";
 import * as THREE from "three";
 import Orb from "@/components/ui/Orb";
 
-function KineticOrbitalSculpture() {
+function HeroOrbFallback() {
+  return (
+    <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
+      <Orb color="#C9A96E" size={320} className="-translate-x-20 -translate-y-6 opacity-60" />
+      <Orb color="#E7B7A8" size={280} className="translate-x-20 translate-y-8 opacity-50" />
+    </div>
+  );
+}
+
+class WebGLErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    // Fallback to static orbs when WebGL throws
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return <HeroOrbFallback />;
+    }
+    return this.props.children;
+  }
+}
+
+function KineticOrbitalSculpture({ isMobile }: { isMobile: boolean }) {
   const rootGroupRef = useRef<THREE.Group>(null);
   const goldOrbGroupRef = useRef<THREE.Group>(null);
   const roseOrbGroupRef = useRef<THREE.Group>(null);
@@ -15,9 +49,9 @@ function KineticOrbitalSculpture() {
   const equatorialRingRef = useRef<THREE.Mesh>(null);
   const dustPointsRef = useRef<THREE.Points>(null);
 
-  // Pre-generate 220 procedural orbital stardust points (zero external assets)
+  // Pre-generate procedural orbital stardust points (zero external assets)
   const dustGeometry = useMemo(() => {
-    const count = 220;
+    const count = isMobile ? 88 : 220;
     const positions = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
       const r = 1.8 + ((i * 19) % 100) * 0.032;
@@ -30,7 +64,7 @@ function KineticOrbitalSculpture() {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     return geo;
-  }, []);
+  }, [isMobile]);
 
   useEffect(() => {
     return () => {
@@ -118,9 +152,9 @@ function KineticOrbitalSculpture() {
       <pointLight position={[3.5, 3, 4]} intensity={22} color="#C9A96E" distance={14} />
       <pointLight position={[-3.5, -2.5, 3]} intensity={14} color="#E7B7A8" distance={12} />
 
-      {/* 150 drifting golden Sparkles from @react-three/drei */}
+      {/* Drifting golden Sparkles from @react-three/drei */}
       <Sparkles
-        count={150}
+        count={isMobile ? 60 : 150}
         scale={[9, 6, 5]}
         size={1.9}
         speed={0.28}
@@ -128,7 +162,7 @@ function KineticOrbitalSculpture() {
         color="#C9A96E"
       />
       <Sparkles
-        count={90}
+        count={isMobile ? 36 : 90}
         scale={[7, 5, 4]}
         size={1.3}
         speed={0.18}
@@ -153,7 +187,7 @@ function KineticOrbitalSculpture() {
         <group ref={goldOrbGroupRef}>
           {/* Inner glowing core */}
           <mesh>
-            <icosahedronGeometry args={[0.58, 5]} />
+            <icosahedronGeometry args={[0.58, isMobile ? 2 : 5]} />
             <meshStandardMaterial
               color="#C9A96E"
               emissive="#C9A96E"
@@ -194,7 +228,7 @@ function KineticOrbitalSculpture() {
       <Float speed={1.3} rotationIntensity={0.4} floatIntensity={0.5}>
         <group ref={roseOrbGroupRef}>
           <mesh>
-            <icosahedronGeometry args={[0.46, 5]} />
+            <icosahedronGeometry args={[0.46, isMobile ? 2 : 5]} />
             <meshStandardMaterial
               color="#E7B7A8"
               emissive="#E7B7A8"
@@ -276,49 +310,61 @@ function KineticOrbitalSculpture() {
 }
 
 export default function HeroScene() {
-  const [canRenderWebGL, setCanRenderWebGL] = useState(true);
+  const [canRenderWebGL, setCanRenderWebGL] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const canvasCleanupRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
-      setCanRenderWebGL(false);
       return;
     }
+    setIsMobile(window.innerWidth < 768);
     try {
       const canvas = document.createElement("canvas");
       const gl =
         canvas.getContext("webgl2") || canvas.getContext("webgl");
-      if (!gl) {
-        setCanRenderWebGL(false);
-      } else {
+      if (gl) {
         gl.getExtension("WEBGL_lose_context")?.loseContext();
+        setCanRenderWebGL(true);
       }
     } catch {
       setCanRenderWebGL(false);
     }
+
+    return () => {
+      canvasCleanupRef.current?.();
+    };
   }, []);
 
   if (!canRenderWebGL) {
-    return (
-      <div className="pointer-events-none absolute inset-0 flex items-center justify-center overflow-hidden">
-        <Orb color="#C9A96E" size={320} className="-translate-x-20 -translate-y-6 opacity-60" />
-        <Orb color="#E7B7A8" size={280} className="translate-x-20 translate-y-8 opacity-50" />
-      </div>
-    );
+    return <HeroOrbFallback />;
   }
 
   return (
     <div className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
-      <Suspense fallback={null}>
-        <Canvas
-          dpr={[1, 1.5]}
-          gl={{ antialias: true, powerPreference: "high-performance", alpha: true }}
-          camera={{ position: [0, 0, 6.2], fov: 45 }}
-        >
-          <KineticOrbitalSculpture />
-        </Canvas>
-      </Suspense>
+      <WebGLErrorBoundary>
+        <Suspense fallback={<HeroOrbFallback />}>
+          <Canvas
+            dpr={[1, 1.5]}
+            gl={{ antialias: true, powerPreference: "high-performance", alpha: true }}
+            camera={{ position: [0, 0, 6.2], fov: 45 }}
+            onCreated={({ gl }) => {
+              const handleContextLost = (e: Event) => {
+                e.preventDefault();
+                setCanRenderWebGL(false);
+              };
+              gl.domElement.addEventListener("webglcontextlost", handleContextLost);
+              canvasCleanupRef.current = () => {
+                gl.domElement.removeEventListener("webglcontextlost", handleContextLost);
+              };
+            }}
+          >
+            <KineticOrbitalSculpture isMobile={isMobile} />
+          </Canvas>
+        </Suspense>
+      </WebGLErrorBoundary>
     </div>
   );
 }

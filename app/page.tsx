@@ -3,11 +3,8 @@
 import React from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { ArrowRight, Compass, Users, Sparkles, Home, ShieldCheck } from "lucide-react";
-import TiltCard from "@/components/ui/TiltCard";
-import FitBadge from "@/components/ui/FitBadge";
+import { ArrowRight } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { seedUsers } from "@/lib/seed";
 import { scoreMatch } from "@/lib/match";
@@ -17,306 +14,176 @@ const HeroScene = dynamic(() => import("@/components/three/HeroScene"), {
   ssr: false,
 });
 
-const TAGLINE_WORDS = ["Find", "your", "people.", "Find", "your", "place."];
-
 export default function LandingPage() {
-  const router = useRouter();
-  const { user, profile, signInGuest } = useAuth();
+  const { user, profile } = useAuth();
 
-  const previewProfiles = seedUsers.slice(0, 4).map((u) => {
-    const match = scoreMatch(profile?.answers ?? DEFAULT_QUIZ_ANSWERS, u.answers);
-    return { user: u, match };
-  });
+  const topPreview = seedUsers.slice(0, 2).map((u) => ({
+    user: u,
+    match: scoreMatch(profile?.answers ?? DEFAULT_QUIZ_ANSWERS, u.answers),
+  }));
 
-  const handleInstantDemo = () => {
-    router.push("/people");
-  };
+  const primaryHref = user ? (profile ? "/people" : "/onboarding") : "/login";
 
   return (
-    <div className="relative min-h-screen">
-      {/* HERO SECTION WITH ACTIVE THEORY THREE.JS CANVAS */}
-      <section className="relative flex min-h-[88vh] flex-col items-center justify-center overflow-hidden px-6 py-24 text-center">
-        <HeroScene />
-
-        {/* Subtle radial contrast scrim so typography remains razor-sharp */}
+    <div className="relative">
+      {/* Hero */}
+      <section className="relative flex min-h-[76vh] flex-col items-center justify-center overflow-hidden px-5 py-16 text-center md:min-h-[82vh] md:px-6 md:py-24">
+        {/* Faint architectural column lines on desktop */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(circle_at_center,rgba(10,10,11,0.55)_0%,rgba(10,10,11,0.88)_100%)]"
+          className="pointer-events-none absolute inset-y-0 left-1/2 hidden w-full max-w-[1120px] -translate-x-1/2 md:grid md:grid-cols-3 md:gap-6"
+        >
+          <div className="border-x border-white/[0.03]" />
+          <div className="border-r border-white/[0.03]" />
+          <div className="border-r border-white/[0.03]" />
+        </div>
+
+        <div className="pointer-events-none absolute inset-0 opacity-40">
+          <HeroScene />
+        </div>
+
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[1] bg-[radial-gradient(circle_at_center,rgba(11,11,12,0.52)_0%,rgba(11,11,12,0.94)_100%)]"
         />
 
-        <div className="relative z-10 mx-auto max-w-4xl">
+        <div className="relative z-10 mx-auto max-w-2xl">
           <motion.p
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.25, ease: "easeOut" }}
+            className="text-[11px] font-medium tracking-[0.2em] uppercase text-[var(--quiet)]"
+          >
+            SHARED LIVING
+          </motion.p>
+
+          <motion.h1
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-            className="text-xs tracking-[0.28em] uppercase text-[var(--gold-soft)]"
-          >
-            AURELIA · SHARED LIVING INTELLIGENCE
-          </motion.p>
-
-          <h1
-            className="font-serif-display mt-5 text-[clamp(3rem,7.2vw,6.25rem)] font-normal text-[var(--cream)]"
+            transition={{ duration: 0.3, delay: 0.05, ease: "easeOut" }}
+            className="font-serif-display mt-4 text-[clamp(2.5rem,7vw,5rem)] font-normal text-[var(--cream)]"
             style={{ textWrap: "balance" }}
           >
-            {TAGLINE_WORDS.map((word, i) => (
-              <motion.span
-                key={`${word}-${i}`}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{
-                  duration: 0.65,
-                  delay: 0.12 + i * 0.08,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-                className={`inline-block mr-[0.24em] ${
-                  word === "people." || word === "place."
-                    ? "italic text-[var(--gold-soft)]"
-                    : ""
-                }`}
-              >
-                {word}
-              </motion.span>
-            ))}
-          </h1>
+            Find your <span className="italic text-[var(--gold-soft)]">people.</span>{" "}
+            Find your <span className="italic text-[var(--gold-soft)]">place.</span>
+          </motion.h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.65, ease: [0.22, 1, 0.36, 1] }}
-            className="mx-auto mt-6 max-w-xl text-base md:text-lg leading-relaxed text-[var(--muted)]"
+            transition={{ duration: 0.3, delay: 0.1, ease: "easeOut" }}
+            className="mx-auto mt-5 max-w-md text-base leading-relaxed text-[var(--muted)]"
           >
-            Finding a room is easy. Finding people you can live with is hard.
-            Aurelia pairs deterministic lifestyle compatibility with honest AI
-            explanations—from search to shared household life.
+            Finding a room is easy. Finding people you can actually live with is hard.
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 16 }}
+            initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-10 flex flex-wrap items-center justify-center gap-4"
+            transition={{ duration: 0.3, delay: 0.15, ease: "easeOut" }}
+            className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center"
           >
             <Link
-              href={user && profile ? "/people" : "/login"}
-              className="group inline-flex items-center gap-3 rounded-[14px] bg-[var(--gold)] px-7 py-4 text-sm font-medium text-[#0A0A0B] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[var(--gold-soft)] active:scale-[0.97] whitespace-nowrap"
-              style={{
-                boxShadow: "0 0 40px rgba(201, 169, 110, 0.28)",
-              }}
+              href={primaryHref}
+              className="inline-flex min-h-[48px] w-full max-w-[260px] items-center justify-center gap-2 rounded-[12px] bg-[var(--gold)] px-6 py-3 text-sm font-medium text-[#0B0B0C] transition-colors hover:bg-[var(--gold-soft)] sm:w-auto"
             >
-              <span>Begin Experience</span>
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+              <span>{user && profile ? "See your matches" : "Try Aurelia"}</span>
+              <ArrowRight className="h-4 w-4" />
             </Link>
 
-            <button
-              type="button"
-              onClick={handleInstantDemo}
-              className="inline-flex items-center gap-2.5 rounded-[14px] border border-[var(--line)] bg-[var(--surface)]/90 px-6 py-4 text-sm font-medium text-[var(--cream)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--gold)]/50 active:scale-[0.97] whitespace-nowrap"
+            <Link
+              href="/people"
+              className="inline-flex min-h-[44px] items-center justify-center px-3 text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--cream)]"
             >
-              <Users className="h-4 w-4 text-[var(--gold)]" />
-              <span>Preview Roommate Matches</span>
-            </button>
-          </motion.div>
-
-          {/* Editorial metadata line (no pills) */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 1.05 }}
-            className="mt-12 flex flex-wrap items-center justify-center gap-3 text-xs text-[var(--muted)]"
-          >
-            <span>7-Dimension Compatibility Math</span>
-            <span aria-hidden="true">·</span>
-            <span>Gemini 3.8 Flash Match Explainer</span>
-            <span aria-hidden="true">·</span>
-            <span>One Profile for Seekers &amp; Hosts</span>
+              See sample matches
+            </Link>
           </motion.div>
         </div>
       </section>
 
-      {/* SECTION 2: FOUR STAGES IN ONE STORY (BENTO ARCHITECTURE) */}
-      <section className="mx-auto max-w-[1200px] px-6 py-24">
-        <div className="mb-14 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <p className="text-xs tracking-[0.18em] uppercase text-[var(--muted)]">
-              01. Architecture of Shared Living
-            </p>
-            <h2
-              className="font-serif-display mt-3 text-4xl md:text-5xl text-[var(--cream)]"
-              style={{ textWrap: "balance" }}
-            >
-              Four stages in one continuous story.
-            </h2>
-          </div>
-          <p className="max-w-md text-sm leading-relaxed text-[var(--muted)]">
-            In shared living, everyone is both a seeker and a host. Aurelia uses
-            one unified profile across matching, natural-language search,
-            listing creation, and household rent splits.
+      {/* Three simple cards */}
+      <section className="mx-auto max-w-[1120px] px-5 pb-16 pt-4 md:px-6 md:pb-24">
+        <div className="mb-8 max-w-lg">
+          <h2 className="font-serif-display text-2xl md:text-3xl text-[var(--cream)]">
+            Smart matching you can see inside.
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-[var(--muted)]">
+            One profile across roommate matching, home search, and monthly rent splits.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
-          {/* Card 1: Roommate Match (Spans 2 columns on desktop) */}
-          <TiltCard
-            glowGold
-            onClick={() => router.push("/people")}
-            className="md:col-span-2 p-8 flex flex-col justify-between"
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-3 md:gap-6">
+          <Link
+            href="/people"
+            className="group flex flex-col justify-between rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-6 transition-colors hover:border-white/15"
           >
             <div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-xs text-[var(--gold-soft)]">
-                  01 · Roommate Compatibility Engine
-                </span>
-                <Users className="h-5 w-5 text-[var(--gold)]" />
-              </div>
-              <h3 className="font-serif-display mt-4 text-3xl text-[var(--cream)]">
-                Match with the humans inside the home before you tour the walls.
+              <h3 className="text-lg font-semibold text-[var(--cream)]">
+                Find people
               </h3>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--muted)]">
-                Our deterministic 7-dimension engine scores sleep rhythm,
-                cleanliness, food habits, guest frequency, and acoustics—then
-                Gemini explains why you click and one honest watch-out.
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
+                See how your sleep, cleanliness, and guest habits line up before you move in.
               </p>
             </div>
-
-            <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4 pt-6 border-t border-[var(--line)]">
-              {previewProfiles.map(({ user: u, match }) => (
-                <Link
+            <div className="mt-5 space-y-2 border-t border-[var(--line)] pt-4">
+              {topPreview.map(({ user: u, match }) => (
+                <div
                   key={u.id}
-                  href={`/people/${u.id}`}
-                  onClick={(e) => e.stopPropagation()}
-                  className="group flex items-center justify-between rounded-[14px] border border-[var(--line)] bg-[var(--surface-2)]/70 p-3 transition-colors hover:border-[var(--gold)]/50"
+                  className="flex items-center justify-between text-xs"
                 >
-                  <div className="min-w-0 pr-2">
-                    <p className="truncate text-xs font-medium text-[var(--cream)] group-hover:text-[var(--gold-soft)]">
-                      {u.displayName.split(" ")[0]}
-                    </p>
-                    <p className="truncate text-[11px] text-[var(--muted)]">
-                      {u.city}
-                    </p>
-                  </div>
-                  <span className="font-serif-display tabular-nums text-lg font-semibold text-[var(--gold-soft)]">
+                  <span className="text-[var(--cream)]">{u.displayName}</span>
+                  <span className="num-lining font-semibold text-[var(--gold)]">
                     {match.score}%
                   </span>
-                </Link>
+                </div>
               ))}
             </div>
-          </TiltCard>
+          </Link>
 
-          {/* Card 2: AI Concierge Search */}
-          <TiltCard
-            onClick={() => router.push("/explore")}
-            className="p-8 flex flex-col justify-between"
+          <Link
+            href="/explore"
+            className="group flex flex-col justify-between rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-6 transition-colors hover:border-white/15"
           >
             <div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-xs text-[var(--muted)]">
-                  02 · AI Concierge
-                </span>
-                <Compass className="h-5 w-5 text-[var(--gold)]" />
-              </div>
-              <h3 className="font-serif-display mt-4 text-3xl text-[var(--cream)]">
-                Ask in plain words.
+              <h3 className="text-lg font-semibold text-[var(--cream)]">
+                Find a home
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
-                Type &ldquo;Quiet 2BHK near campus under 18k with vegetarian
-                roommates&rdquo; and watch parsed filters and Aurelia Fit scores
-                rank every home transparently.
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
+                Search in plain words like &ldquo;quiet 2BHK near campus under 18k&rdquo;.
               </p>
             </div>
-            <div className="mt-8 pt-6 border-t border-[var(--line)] flex items-center justify-between text-xs text-[var(--gold-soft)]">
-              <span>Explore ranked homes</span>
-              <ArrowRight className="h-4 w-4" />
+            <div className="mt-5 flex items-center justify-between border-t border-[var(--line)] pt-4 text-xs text-[var(--muted)]">
+              <span>Browse homes</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
             </div>
-          </TiltCard>
+          </Link>
 
-          {/* Card 3: AI Listing Writer */}
-          <TiltCard
-            onClick={() => router.push("/list")}
-            className="p-8 flex flex-col justify-between"
+          <Link
+            href="/home"
+            className="group flex flex-col justify-between rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-6 transition-colors hover:border-white/15"
           >
             <div>
-              <div className="flex items-center justify-between gap-4">
-                <span className="text-xs text-[var(--muted)]">
-                  03 · AI Listing Writer
-                </span>
-                <Sparkles className="h-5 w-5 text-[var(--gold)]" />
-              </div>
-              <h3 className="font-serif-display mt-4 text-3xl text-[var(--cream)]">
-                List a spare room in 30 seconds.
+              <h3 className="text-lg font-semibold text-[var(--cream)]">
+                Live together
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
-                Jot down two lines and an optional photo. Gemini writes warm,
-                honest copy and anchors suggested rent to local tricity
-                benchmarks.
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
+                Split rent fairly by room size, track shared bills, and settle up in one tap.
               </p>
             </div>
-            <div className="mt-8 pt-6 border-t border-[var(--line)] flex items-center justify-between text-xs text-[var(--gold-soft)]">
-              <span>Try the listing studio</span>
-              <ArrowRight className="h-4 w-4" />
+            <div className="mt-5 flex items-center justify-between border-t border-[var(--line)] pt-4 text-xs text-[var(--muted)]">
+              <span>Open household</span>
+              <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
             </div>
-          </TiltCard>
-
-          {/* Card 4: Household Dashboard (Spans 2 columns on desktop) */}
-          <TiltCard
-            onClick={() => router.push("/home")}
-            className="md:col-span-2 p-8 flex flex-col justify-between"
-          >
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-              <div className="max-w-lg">
-                <div className="flex items-center gap-3">
-                  <span className="text-xs text-[var(--muted)]">
-                    04 · Life After Moving In
-                  </span>
-                </div>
-                <h3 className="font-serif-display mt-4 text-3xl text-[var(--cream)]">
-                  Fair rent splits, shared bills, and chore harmony.
-                </h3>
-                <p className="mt-3 text-sm leading-relaxed text-[var(--muted)]">
-                  Weighted rent splits account for room square footage, attached
-                  baths, balconies, and AC using largest-remainder rupee
-                  rounding—plus a one-click &ldquo;who owes whom&rdquo; ledger.
-                </p>
-              </div>
-              <div className="flex items-center gap-4 shrink-0">
-                <FitBadge score={93} size={68} label="Rare match" />
-                <div className="rounded-[16px] border border-[var(--line)] bg-[var(--surface-2)] px-4 py-3 text-left">
-                  <p className="text-[11px] text-[var(--muted)]">Sample Fair Split</p>
-                  <p className="font-serif-display tabular-nums text-xl text-[var(--cream)]">
-                    ₹10,548 · ₹7,337 · ₹6,115
-                  </p>
-                  <p className="text-[11px] text-[var(--gold-soft)]">
-                    Exact ₹24,000 total
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div className="mt-8 pt-6 border-t border-[var(--line)] flex items-center justify-between text-xs text-[var(--gold-soft)]">
-              <span className="inline-flex items-center gap-2">
-                <Home className="h-4 w-4" />
-                Open Household Dashboard
-              </span>
-              <ArrowRight className="h-4 w-4" />
-            </div>
-          </TiltCard>
+          </Link>
         </div>
       </section>
 
-      {/* QUIET FOOTER */}
-      <footer className="border-t border-[var(--line)] py-12">
-        <div className="mx-auto flex max-w-[1200px] flex-col items-center justify-between gap-4 px-6 sm:flex-row text-xs text-[var(--muted)]">
-          <div className="flex items-center gap-3">
-            <span className="font-serif-display text-lg tracking-[0.14em] text-[var(--cream)]">
-              AURELIA
-            </span>
-            <span aria-hidden="true">·</span>
-            <span>Find your people. Find your place.</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="inline-flex items-center gap-1.5">
-              <ShieldCheck className="h-3.5 w-3.5 text-[var(--gold)]" />
-              Transparent Compatibility Math + Gemini 3.8 Flash
-            </span>
-          </div>
+      <footer className="border-t border-[var(--line)] py-8">
+        <div className="mx-auto flex max-w-[1120px] items-center justify-between px-5 text-xs text-[var(--quiet)] md:px-6">
+          <span className="font-serif-display text-base tracking-[0.14em] text-[var(--cream)]">
+            AURELIA
+          </span>
+          <span>Find your people. Find your place.</span>
         </div>
       </footer>
     </div>

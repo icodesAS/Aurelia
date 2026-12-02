@@ -80,6 +80,7 @@ export interface Listing {
   tags: string[];
   residentIds: string[];       // seed user ids of current residents (may be empty)
   coverImage?: string;         // small JPEG data URL (<= ~150 KB) for user-created listings only
+  photos?: string[];           // curated interior photos for seed listings (not written to Firestore)
   gradientSeed: number;        // 1..10, picks the generated cover gradient when no image
   source: "seed" | "user";
   createdAt: number;

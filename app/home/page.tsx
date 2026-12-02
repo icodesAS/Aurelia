@@ -2,14 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import {
-  Plus,
-  RotateCw,
-  Check,
-  Sparkles,
-  ArrowRight,
-  Compass,
-} from "lucide-react";
+import { Plus, RotateCw, Check, ArrowRight } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { seedListings, seedUsers } from "@/lib/seed";
 import {
@@ -17,13 +10,16 @@ import {
   updateHouseholdDoc,
   createHouseholdDoc,
 } from "@/lib/store";
-import {
-  splitRent,
-  computeBalances,
-  settleUp,
-} from "@/lib/household";
+import { splitRent, computeBalances, settleUp } from "@/lib/household";
 import { Household, Expense, Chore } from "@/lib/types";
 import { formatINR } from "@/lib/format";
+import { splitExplainFallback } from "@/lib/ai/fallbacks";
+
+const MEMBER_COLORS = ["#C9A96A", "#7C9CC4", "#8DB59A", "#D9A79B"];
+
+function getMemberColor(index: number): string {
+  return MEMBER_COLORS[index % MEMBER_COLORS.length];
+}
 
 export default function HouseholdPage() {
   const { user, profile } = useAuth();
@@ -42,101 +38,108 @@ export default function HouseholdPage() {
   // AI Split explanation
   const [splitExplanation, setSplitExplanation] = useState<string | null>(null);
   const [explainingSplit, setExplainingSplit] = useState(false);
+  const [creatingHousehold, setCreatingHousehold] = useState(false);
 
   const activeUid = user?.uid || profile?.uid || "guest-demo-user";
 
   useEffect(() => {
     const unsub = subscribeLatestHousehold(activeUid, (hh) => {
       setHousehold(hh);
-      if (hh && hh.members.length > 0 && !paidBy) {
-        setPaidBy(hh.members[0].id);
+      if (hh && hh.members.length > 0) {
+        setPaidBy((prev) => prev || hh.members[0].id);
       }
     });
     return () => unsub();
-  }, [activeUid, paidBy]);
+  }, [activeUid]);
 
   const handleCreateDefaultHousehold = async () => {
-    const sampleListing = seedListings[0];
-    const members = [
-      {
-        id: activeUid,
-        name: profile?.displayName || "You",
-        hue: 40,
-        areaSqft: 150,
-        attachedBath: true,
-        balcony: false,
-        ac: false,
-      },
-      {
-        id: seedUsers[2].id,
-        name: seedUsers[2].displayName,
-        hue: seedUsers[2].hue,
-        areaSqft: 120,
-        attachedBath: false,
-        balcony: false,
-        ac: false,
-      },
-      {
-        id: seedUsers[0].id,
-        name: seedUsers[0].displayName,
-        hue: seedUsers[0].hue,
-        areaSqft: 100,
-        attachedBath: false,
-        balcony: false,
-        ac: false,
-      },
-    ];
+    if (creatingHousehold) return;
+    setCreatingHousehold(true);
+    try {
+      const sampleListing = seedListings[0];
+      const members = [
+        {
+          id: activeUid,
+          name: profile?.displayName || "You",
+          hue: 40,
+          areaSqft: 150,
+          attachedBath: true,
+          balcony: false,
+          ac: false,
+        },
+        {
+          id: seedUsers[2].id,
+          name: seedUsers[2].displayName,
+          hue: seedUsers[2].hue,
+          areaSqft: 120,
+          attachedBath: false,
+          balcony: false,
+          ac: false,
+        },
+        {
+          id: seedUsers[0].id,
+          name: seedUsers[0].displayName,
+          hue: seedUsers[0].hue,
+          areaSqft: 100,
+          attachedBath: false,
+          balcony: false,
+          ac: false,
+        },
+      ];
 
-    const created = await createHouseholdDoc({
-      ownerUid: activeUid,
-      listingId: sampleListing.id,
-      name: "Sunlit 3-Member Shared Residence",
-      totalRent: 24000,
-      members,
-      expenses: [
-        {
-          id: "exp_seed_1",
-          title: "Monthly Wi-Fi & Electricity Bill",
-          amount: 3000,
-          paidBy: members[0].id,
-          splitBetween: members.map((m) => m.id),
-          createdAt: Date.now(),
-        },
-      ],
-      chores: [
-        {
-          id: "c1",
-          title: "Take out the trash",
-          assignedTo: members[0].id,
-          frequency: "daily",
-          done: false,
-        },
-        {
-          id: "c2",
-          title: "Clean the kitchen",
-          assignedTo: members[1].id,
-          frequency: "weekly",
-          done: false,
-        },
-        {
-          id: "c3",
-          title: "Buy shared groceries",
-          assignedTo: members[2].id,
-          frequency: "weekly",
-          done: false,
-        },
-        {
-          id: "c4",
-          title: "Clean the bathroom",
-          assignedTo: members[0].id,
-          frequency: "weekly",
-          done: true,
-        },
-      ],
-      createdAt: Date.now(),
-    });
-    setHousehold(created);
-    setPaidBy(created.members[0].id);
+      const created = await createHouseholdDoc({
+        ownerUid: activeUid,
+        listingId: sampleListing.id,
+        name: "Sunlit 2BHK",
+        totalRent: 24000,
+        members,
+        expenses: [
+          {
+            id: "exp_seed_1",
+            title: "Wi-Fi & Electricity",
+            amount: 3000,
+            paidBy: members[0].id,
+            splitBetween: members.map((m) => m.id),
+            createdAt: Date.now(),
+          },
+        ],
+        chores: [
+          {
+            id: "c1",
+            title: "Take out the trash",
+            assignedTo: members[0].id,
+            frequency: "daily",
+            done: false,
+          },
+          {
+            id: "c2",
+            title: "Clean the kitchen",
+            assignedTo: members[1].id,
+            frequency: "weekly",
+            done: false,
+          },
+          {
+            id: "c3",
+            title: "Buy shared groceries",
+            assignedTo: members[2].id,
+            frequency: "weekly",
+            done: false,
+          },
+          {
+            id: "c4",
+            title: "Clean the bathroom",
+            assignedTo: members[0].id,
+            frequency: "weekly",
+            done: true,
+          },
+        ],
+        createdAt: Date.now(),
+      });
+      setHousehold(created);
+      setPaidBy(created.members[0].id);
+    } finally {
+      setCreatingHousehold(false);
+    }
   };
 
   const rentShares = useMemo(() => {
@@ -152,6 +155,30 @@ export default function HouseholdPage() {
   const transfers = useMemo(() => {
     return settleUp(balances);
   }, [balances]);
+
+  const handleSettleTransfer = async (fromId: string, toId: string, amount: number) => {
+    if (!household || amount <= 0) return;
+    const fromName =
+      household.members.find((m) => m.id === fromId)?.name.split(" ")[0] || "Member";
+    const toName =
+      household.members.find((m) => m.id === toId)?.name.split(" ")[0] || "Member";
+
+    const settlementExp: Expense = {
+      id: `settle_${Date.now()}`,
+      title: `Settled: ${fromName} → ${toName}`,
+      amount,
+      paidBy: fromId,
+      splitBetween: [toId],
+      createdAt: Date.now(),
+    };
+
+    const updated: Household = {
+      ...household,
+      expenses: [settlementExp, ...household.expenses],
+    };
+    setHousehold(updated);
+    await updateHouseholdDoc(updated);
+  };
 
   const handleAddExpense = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -248,10 +275,15 @@ export default function HouseholdPage() {
           shares: sharesPayload,
         }),
       });
+      if (!res.ok) throw new Error("Split explain failed");
       const json = await res.json();
       if (json?.data?.explanation) {
         setSplitExplanation(json.data.explanation);
+      } else {
+        setSplitExplanation(splitExplainFallback(splitMode).explanation);
       }
+    } catch {
+      setSplitExplanation(splitExplainFallback(splitMode).explanation);
     } finally {
       setExplainingSplit(false);
     }
@@ -259,41 +291,39 @@ export default function HouseholdPage() {
 
   if (!household) {
     return (
-      <div className="mx-auto max-w-xl px-6 py-24 text-center">
-        <p className="text-xs tracking-[0.2em] uppercase text-[var(--gold-soft)]">
-          HOUSEHOLD DASHBOARD
-        </p>
-        <h1 className="font-serif-display mt-3 text-4xl text-[var(--cream)]">
-          No active household yet.
+      <div className="mx-auto max-w-md px-5 py-20 text-center">
+        <h1 className="font-serif-display text-3xl text-[var(--cream)]">
+          No active home yet
         </h1>
         <p className="mt-2 text-sm text-[var(--muted)]">
-          Move into any listing from Explore—or launch our pre-configured
-          ₹24,000 3-member demo household right now.
+          Move into any listing from Explore, or open a sample 3-person home to try rent splits and chores.
         </p>
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
+        <div className="mt-6 flex flex-col gap-3">
           <button
             type="button"
+            disabled={creatingHousehold}
             onClick={handleCreateDefaultHousehold}
-            className="inline-flex items-center gap-2 rounded-[14px] bg-[var(--gold)] px-6 py-3.5 text-xs font-medium text-[#0A0A0B] hover:bg-[var(--gold-soft)]"
+            className="min-h-[48px] rounded-[12px] bg-[var(--gold)] px-6 text-sm font-medium text-[#0B0B0C] hover:bg-[var(--gold-soft)] disabled:opacity-60"
           >
-            <Sparkles className="h-4 w-4" />
-            <span>Launch ₹24,000 Demo Household</span>
+            {creatingHousehold ? "Opening sample home…" : "Open sample home"}
           </button>
           <Link
             href="/explore"
-            className="inline-flex items-center gap-2 rounded-[14px] border border-[var(--line)] bg-[var(--surface)] px-5 py-3.5 text-xs font-medium text-[var(--cream)]"
+            className="inline-flex min-h-[44px] items-center justify-center rounded-[12px] border border-[var(--line)] bg-[var(--surface)] px-5 text-xs font-medium text-[var(--cream)]"
           >
-            <Compass className="h-4 w-4 text-[var(--gold)]" />
-            <span>Browse Homes in Explore</span>
+            Browse homes
           </Link>
         </div>
       </div>
     );
   }
 
-  // Hand-crafted SVG Ring Chart geometry
-  const size = 230;
-  const strokeWidth = 22;
+  const yourMember = household.members[0];
+  const yourShare =
+    rentShares.find((r) => r.id === yourMember?.id)?.share ?? 0;
+
+  const size = 180;
+  const strokeWidth = 18;
   const radius = (size - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   let cumulativeFraction = 0;
@@ -301,217 +331,37 @@ export default function HouseholdPage() {
   const memberNameMap = new Map(household.members.map((m) => [m.id, m.name]));
 
   return (
-    <div className="mx-auto max-w-[1200px] px-6 py-14">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-6 border-b border-[var(--line)] pb-8 md:flex-row md:items-end">
-        <div>
-          <p className="text-xs tracking-[0.2em] uppercase text-[var(--gold-soft)]">
-            SHARED LIVING OPERATING SYSTEM
-          </p>
-          <h1 className="font-serif-display mt-2 text-4xl md:text-5xl text-[var(--cream)]">
-            {household.name}
-          </h1>
-          <div className="mt-3 flex items-center gap-3">
-            <div className="flex -space-x-2">
-              {household.members.map((m) => (
-                <span
-                  key={m.id}
-                  title={m.name}
-                  className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-[#0A0A0B] text-xs font-semibold text-[#0A0A0B]"
-                  style={{
-                    background: `linear-gradient(135deg, hsl(${m.hue} 70% 62%), hsl(${
-                      (m.hue + 40) % 360
-                    } 70% 45%))`,
-                  }}
-                >
-                  {m.name[0]}
-                </span>
-              ))}
-            </div>
-            <span className="text-xs text-[var(--muted)]">
-              {household.members.map((m) => m.name.split(" ")[0]).join(" · ")}
-            </span>
-          </div>
-        </div>
-
-        <div className="text-left md:text-right">
-          <p className="text-xs text-[var(--muted)]">Total Monthly Rent</p>
-          <p className="font-serif-display tabular-nums text-4xl md:text-5xl text-[var(--gold-soft)]">
+    <div className="mx-auto max-w-[1120px] px-5 py-8 md:px-6 md:py-12">
+      {/* Hero Summary */}
+      <div className="border-b border-[var(--line)] pb-6">
+        <p className="text-xs text-[var(--quiet)]">{household.name}</p>
+        <h1 className="font-serif-display mt-1.5 text-[30px] md:text-[40px] text-[var(--cream)]">
+          You pay{" "}
+          <span className="num-lining font-semibold text-[var(--gold)]">
+            {formatINR(yourShare)}
+          </span>{" "}
+          this month.
+        </h1>
+        <p className="mt-1.5 text-xs text-[var(--muted)]">
+          Total rent{" "}
+          <span className="num-lining font-medium text-[var(--cream)]">
             {formatINR(household.totalRent)}
-          </p>
-        </div>
+          </span>{" "}
+          across {household.members.length} housemates
+        </p>
       </div>
 
-      {/* Main Grid: Rent Split Ring (Left) + Bills & Settle Up (Right) */}
-      <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* LEFT: SMART RENT SPLIT RING CHART */}
-        <div className="lg:col-span-7 rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-6 md:p-8 flex flex-col justify-between">
-          <div>
-            <div className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <h2 className="font-serif-display text-3xl text-[var(--cream)]">
-                  Smart Rent Split
-                </h2>
-                <p className="text-xs text-[var(--muted)]">
-                  Weighted by room square footage &amp; private amenities
-                  (largest-remainder rupee rounding)
-                </p>
-              </div>
-
-              {/* Segmented Toggle: Fair / Equal */}
-              <div className="flex items-center gap-1 rounded-[12px] border border-[var(--line)] bg-[var(--surface-2)] p-1">
-                {(["fair", "equal"] as const).map((m) => (
-                  <button
-                    key={m}
-                    type="button"
-                    onClick={() => {
-                      setSplitMode(m);
-                      setSplitExplanation(null);
-                    }}
-                    className={`rounded-[8px] px-3.5 py-1.5 text-xs font-medium capitalize transition-colors ${
-                      splitMode === m
-                        ? "bg-[var(--gold)] text-[#0A0A0B]"
-                        : "text-[var(--muted)] hover:text-[var(--cream)]"
-                    }`}
-                  >
-                    {m}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* SVG Donut Ring + Member Share Rows */}
-            <div className="mt-8 grid grid-cols-1 items-center gap-8 md:grid-cols-12">
-              <div className="md:col-span-5 flex justify-center">
-                <div
-                  className="relative flex items-center justify-center"
-                  style={{ width: size, height: size }}
-                >
-                  <svg
-                    width={size}
-                    height={size}
-                    viewBox={`0 0 ${size} ${size}`}
-                    className="-rotate-90 transform"
-                  >
-                    {household.members.map((member) => {
-                      const shareObj = rentShares.find((r) => r.id === member.id);
-                      const share = shareObj?.share ?? 0;
-                      const fraction =
-                        household.totalRent > 0
-                          ? share / household.totalRent
-                          : 0;
-                      const arcLength = fraction * circumference;
-                      const dashArray = `${Math.max(
-                        0,
-                        arcLength - 4
-                      )} ${circumference}`;
-                      const dashOffset = -cumulativeFraction * circumference;
-                      cumulativeFraction += fraction;
-
-                      return (
-                        <circle
-                          key={member.id}
-                          cx={size / 2}
-                          cy={size / 2}
-                          r={radius}
-                          fill="none"
-                          stroke={`hsl(${member.hue} 70% 60%)`}
-                          strokeWidth={strokeWidth}
-                          strokeDasharray={dashArray}
-                          strokeDashoffset={dashOffset}
-                          strokeLinecap="butt"
-                          className="transition-all duration-700 ease-out"
-                        />
-                      );
-                    })}
-                  </svg>
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
-                    <span className="text-[11px] uppercase tracking-wider text-[var(--muted)]">
-                      {splitMode} split
-                    </span>
-                    <span className="font-serif-display tabular-nums text-2xl text-[var(--cream)]">
-                      {formatINR(household.totalRent)}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="md:col-span-7 space-y-3">
-                {household.members.map((member) => {
-                  const shareObj = rentShares.find((r) => r.id === member.id);
-                  return (
-                    <div
-                      key={member.id}
-                      className="flex items-center justify-between rounded-[14px] border border-[var(--line)] bg-[var(--surface-2)] px-4 py-3"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span
-                          className="h-3.5 w-3.5 shrink-0 rounded-full"
-                          style={{
-                            background: `hsl(${member.hue} 70% 60%)`,
-                          }}
-                        />
-                        <div className="min-w-0">
-                          <p className="truncate text-sm font-medium text-[var(--cream)]">
-                            {member.name}
-                          </p>
-                          <p className="text-[11px] text-[var(--muted)]">
-                            {member.areaSqft} sq ft
-                            {member.attachedBath ? " · Attached bath" : ""}
-                            {member.balcony ? " · Balcony" : ""}
-                            {member.ac ? " · AC" : ""}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="text-right shrink-0">
-                        <p className="font-serif-display tabular-nums text-xl text-[var(--gold-soft)]">
-                          {formatINR(shareObj?.share ?? 0)}
-                        </p>
-                        <p className="font-mono tabular-nums text-[11px] text-[var(--muted)]">
-                          {shareObj?.pct ?? 0}%
-                        </p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-
-          {/* P1: AI Split Explanation */}
-          <div className="mt-8 border-t border-[var(--line)] pt-5">
-            {splitExplanation ? (
-              <p className="text-xs leading-relaxed text-[var(--gold-soft)]">
-                ✦ {splitExplanation}
-              </p>
-            ) : (
-              <button
-                type="button"
-                disabled={explainingSplit}
-                onClick={handleExplainSplit}
-                className="inline-flex items-center gap-2 text-xs text-[var(--gold)] hover:underline"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>
-                  {explainingSplit
-                    ? "Asking Gemini to explain this split…"
-                    : "Why this split? (AI explanation)"}
-                </span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* RIGHT: SHARED BILLS + SETTLE UP */}
-        <div className="lg:col-span-5 space-y-6">
-          {/* Settle Up Card */}
-          <div className="rounded-[20px] border border-[var(--gold)]/35 bg-[var(--surface)] p-6">
-            <h2 className="font-serif-display text-2xl text-[var(--cream)]">
-              Who Owes Whom
+      {/* Main Grid */}
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Left: Who Owes Whom + Shared Bills */}
+        <div className="space-y-4 lg:col-span-5 lg:order-2">
+          {/* Who Owes Whom */}
+          <div className="rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-5">
+            <h2 className="text-base font-semibold text-[var(--cream)]">
+              Who owes whom
             </h2>
-            <p className="text-xs text-[var(--muted)]">
-              Minimum transfers to settle all shared household bills
+            <p className="mt-0.5 text-xs text-[var(--quiet)]">
+              Shared bills balance
             </p>
 
             {transfers.length > 0 ? (
@@ -519,51 +369,58 @@ export default function HouseholdPage() {
                 {transfers.map((t, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between rounded-[12px] border border-[var(--line)] bg-[var(--surface-2)] px-4 py-3 text-xs"
+                    className="flex min-h-[52px] items-center justify-between gap-3 rounded-[12px] border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2.5"
                   >
-                    <div className="flex items-center gap-2 text-[var(--cream)]">
+                    <div className="min-w-0 text-xs text-[var(--cream)]">
                       <span className="font-medium">
                         {memberNameMap.get(t.from)?.split(" ")[0] || t.from}
                       </span>
-                      <ArrowRight className="h-3.5 w-3.5 text-[var(--gold)]" />
+                      <span className="mx-1.5 text-[var(--quiet)]">owes</span>
                       <span className="font-medium">
                         {memberNameMap.get(t.to)?.split(" ")[0] || t.to}
                       </span>
+                      <span className="num-lining ml-2 font-semibold text-[var(--gold)]">
+                        {formatINR(t.amount)}
+                      </span>
                     </div>
-                    <span className="font-serif-display tabular-nums text-lg text-[var(--gold-soft)]">
-                      {formatINR(t.amount)}
-                    </span>
+                    <button
+                      type="button"
+                      onClick={() => handleSettleTransfer(t.from, t.to, t.amount)}
+                      className="min-h-[36px] shrink-0 rounded-[10px] bg-[var(--gold)] px-3 py-1.5 text-xs font-medium text-[#0B0B0C] transition-colors hover:bg-[var(--gold-soft)]"
+                    >
+                      Settle up
+                    </button>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="mt-4 text-xs text-[var(--good)]">
-                ✓ All settled up. Nobody owes anything right now.
+              <p className="mt-3 text-xs text-[var(--good)]">
+                All settled up. Nobody owes anything right now.
               </p>
             )}
           </div>
 
-          {/* Shared Bills Card */}
-          <div className="rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-6">
-            <h2 className="font-serif-display text-2xl text-[var(--cream)]">
-              Shared Bills
+          {/* Shared Bills */}
+          <div className="rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-5">
+            <h2 className="text-base font-semibold text-[var(--cream)]">
+              Shared bills
             </h2>
 
-            <form onSubmit={handleAddExpense} className="mt-4 space-y-3">
-              <div className="grid grid-cols-2 gap-2.5">
+            <form onSubmit={handleAddExpense} className="mt-3.5 space-y-2.5">
+              <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
                   value={billTitle}
                   onChange={(e) => setBillTitle(e.target.value)}
-                  placeholder="e.g. Groceries, Wi-Fi"
-                  className="rounded-[10px] border border-[var(--line)] bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--cream)] focus:border-[var(--gold)] focus:outline-none"
+                  placeholder="Groceries, Wi-Fi"
+                  className="min-h-[44px] rounded-[12px] border border-[var(--line)] bg-[var(--surface-2)] px-3 text-base text-[var(--cream)] focus:border-white/30 focus:outline-none md:text-xs"
                 />
                 <input
                   type="number"
                   value={billAmount}
                   onChange={(e) => setBillAmount(e.target.value)}
                   placeholder="Amount (₹)"
-                  className="rounded-[10px] border border-[var(--line)] bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--cream)] focus:border-[var(--gold)] focus:outline-none"
+                  className="min-h-[44px] rounded-[12px] border border-[var(--line)] bg-[var(--surface-2)] px-3 text-base text-[var(--cream)] focus:border-white/30 focus:outline-none md:text-xs"
                 />
               </div>
 
@@ -572,7 +429,7 @@ export default function HouseholdPage() {
                   value={paidBy}
                   onChange={(e) => setPaidBy(e.target.value)}
                   aria-label="Paid by member"
-                  className="flex-1 rounded-[10px] border border-[var(--line)] bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--cream)] focus:border-[var(--gold)] focus:outline-none"
+                  className="min-h-[44px] flex-1 rounded-[12px] border border-[var(--line)] bg-[var(--surface-2)] px-3 text-xs text-[var(--cream)] focus:border-white/30 focus:outline-none"
                 >
                   {household.members.map((m) => (
                     <option key={m.id} value={m.id}>
@@ -582,31 +439,31 @@ export default function HouseholdPage() {
                 </select>
                 <button
                   type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-[10px] bg-[var(--gold)] px-4 py-2 text-xs font-medium text-[#0A0A0B] hover:bg-[var(--gold-soft)] whitespace-nowrap"
+                  className="inline-flex min-h-[44px] items-center gap-1 rounded-[12px] bg-[var(--surface-2)] border border-white/15 px-4 text-xs font-medium text-[var(--cream)] hover:border-white/30 whitespace-nowrap"
                 >
                   <Plus className="h-3.5 w-3.5" />
-                  <span>Add Bill</span>
+                  <span>Add</span>
                 </button>
               </div>
             </form>
 
-            <div className="mt-5 max-h-48 space-y-2 overflow-y-auto pr-1">
+            <div className="mt-4 max-h-48 space-y-2 overflow-y-auto">
               {household.expenses.map((exp) => (
                 <div
                   key={exp.id}
-                  className="flex items-center justify-between rounded-[10px] border border-[var(--line)] bg-[var(--surface-2)]/60 px-3.5 py-2.5 text-xs"
+                  className="flex items-center justify-between rounded-[12px] border border-[var(--line)] bg-[var(--surface-2)]/60 px-3.5 py-2.5 text-xs"
                 >
-                  <div>
-                    <p className="font-medium text-[var(--cream)]">
+                  <div className="min-w-0 pr-2">
+                    <p className="truncate font-medium text-[var(--cream)]">
                       {exp.title}
                     </p>
-                    <p className="text-[11px] text-[var(--muted)]">
+                    <p className="text-[11px] text-[var(--quiet)]">
                       Paid by{" "}
                       {memberNameMap.get(exp.paidBy)?.split(" ")[0] ||
                         exp.paidBy}
                     </p>
                   </div>
-                  <span className="font-mono tabular-nums text-xs text-[var(--gold-soft)]">
+                  <span className="num-lining shrink-0 font-medium text-[var(--cream)]">
                     {formatINR(exp.amount)}
                   </span>
                 </div>
@@ -614,31 +471,179 @@ export default function HouseholdPage() {
             </div>
           </div>
         </div>
+
+        {/* Right: Rent Split Donut */}
+        <div className="rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-5 md:p-6 lg:col-span-7 lg:order-1">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold text-[var(--cream)]">
+                Rent split
+              </h2>
+              <p className="mt-0.5 text-xs text-[var(--quiet)]">
+                Weighted by room size and private features
+              </p>
+            </div>
+
+            <div className="flex items-center gap-1 rounded-[12px] border border-[var(--line)] bg-[var(--surface-2)] p-1">
+              {(["fair", "equal"] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => {
+                    setSplitMode(m);
+                    setSplitExplanation(null);
+                  }}
+                  className={`min-h-[34px] rounded-[8px] px-3 text-xs font-medium capitalize transition-colors ${
+                    splitMode === m
+                      ? "bg-[var(--gold)] text-[#0B0B0C]"
+                      : "text-[var(--muted)] hover:text-[var(--cream)]"
+                  }`}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 items-center gap-6 md:grid-cols-12">
+            <div className="flex justify-center md:col-span-5">
+              <div
+                className="relative flex items-center justify-center"
+                style={{ width: size, height: size }}
+              >
+                <svg
+                  width={size}
+                  height={size}
+                  viewBox={`0 0 ${size} ${size}`}
+                  className="-rotate-90 transform"
+                >
+                  {household.members.map((member, index) => {
+                    const shareObj = rentShares.find((r) => r.id === member.id);
+                    const share = shareObj?.share ?? 0;
+                    const fraction =
+                      household.totalRent > 0 ? share / household.totalRent : 0;
+                    const arcLength = fraction * circumference;
+                    const dashArray = `${Math.max(
+                      0,
+                      arcLength - 3
+                    )} ${circumference}`;
+                    const dashOffset = -cumulativeFraction * circumference;
+                    cumulativeFraction += fraction;
+
+                    return (
+                      <circle
+                        key={member.id}
+                        cx={size / 2}
+                        cy={size / 2}
+                        r={radius}
+                        fill="none"
+                        stroke={getMemberColor(index)}
+                        strokeWidth={strokeWidth}
+                        strokeDasharray={dashArray}
+                        strokeDashoffset={dashOffset}
+                        strokeLinecap="butt"
+                        className="transition-all duration-300 ease-out"
+                      />
+                    );
+                  })}
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span className="text-[11px] capitalize text-[var(--quiet)]">
+                    {splitMode}
+                  </span>
+                  <span className="num-lining text-lg font-semibold text-[var(--cream)]">
+                    {formatINR(household.totalRent)}
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2.5 md:col-span-7">
+              {household.members.map((member, index) => {
+                const shareObj = rentShares.find((r) => r.id === member.id);
+                const color = getMemberColor(index);
+                return (
+                  <div
+                    key={member.id}
+                    className="flex items-center justify-between rounded-[12px] border border-[var(--line)] bg-[var(--surface-2)] px-4 py-3"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span
+                        className="h-3 w-3 shrink-0 rounded-full"
+                        style={{ backgroundColor: color }}
+                      />
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-[var(--cream)]">
+                          {member.name}
+                        </p>
+                        <p className="text-[11px] text-[var(--quiet)]">
+                          {member.areaSqft} sq ft
+                          {member.attachedBath ? " · Attached bath" : ""}
+                          {member.balcony ? " · Balcony" : ""}
+                          {member.ac ? " · AC" : ""}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0 pl-2">
+                      <p className="num-lining text-sm font-semibold text-[var(--cream)]">
+                        {formatINR(shareObj?.share ?? 0)}
+                      </p>
+                      <p className="num-lining text-[11px] text-[var(--quiet)]">
+                        {shareObj?.pct ?? 0}%
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="mt-5 border-t border-[var(--line)] pt-4">
+            {splitExplanation ? (
+              <p className="text-xs leading-relaxed text-[var(--muted)]">
+                {splitExplanation}
+              </p>
+            ) : (
+              <button
+                type="button"
+                disabled={explainingSplit}
+                onClick={handleExplainSplit}
+                className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-medium text-[var(--gold)] hover:underline"
+              >
+                <span>
+                  {explainingSplit ? "Explaining split…" : "Why this split?"}
+                </span>
+                <ArrowRight className="h-3 w-3" />
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
-      {/* BOTTOM: CHORES ROTA */}
-      <div className="mt-8 rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-6 md:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
+      {/* Bottom: Chores */}
+      <div className="mt-6 rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-5 md:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-serif-display text-3xl text-[var(--cream)]">
-              House Chores Rota
+            <h2 className="text-base font-semibold text-[var(--cream)]">
+              Chores
             </h2>
-            <p className="text-xs text-[var(--muted)]">
-              Round-robin assignments keep the kitchen and common areas effortless
+            <p className="mt-0.5 text-xs text-[var(--quiet)]">
+              Tap any row to mark it done
             </p>
           </div>
 
           <button
             type="button"
             onClick={handleRotateChores}
-            className="inline-flex items-center gap-2 rounded-[12px] border border-[var(--line)] bg-[var(--surface-2)] px-4 py-2.5 text-xs font-medium text-[var(--gold-soft)] transition-colors hover:border-[var(--gold)]/50"
+            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-[12px] border border-[var(--line)] bg-[var(--surface-2)] px-3.5 text-xs font-medium text-[var(--cream)] hover:border-white/20"
           >
-            <RotateCw className="h-3.5 w-3.5" />
-            <span>Rotate All Assignments</span>
+            <RotateCw className="h-3.5 w-3.5 text-[var(--muted)]" />
+            <span>Rotate</span>
           </button>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-4 divide-y divide-[var(--line)]">
           {household.chores.map((chore) => {
             const assignee = household.members.find(
               (m) => m.id === chore.assignedTo
@@ -648,37 +653,32 @@ export default function HouseholdPage() {
                 key={chore.id}
                 type="button"
                 onClick={() => handleToggleChore(chore.id)}
-                className={`flex flex-col justify-between rounded-[14px] border p-4 text-left transition-all ${
-                  chore.done
-                    ? "border-[var(--good)]/40 bg-[var(--good)]/5 opacity-75"
-                    : "border-[var(--line)] bg-[var(--surface-2)] hover:border-[var(--gold)]/40"
-                }`}
+                className="flex min-h-[48px] w-full items-center justify-between gap-3 py-2.5 text-left transition-colors hover:bg-white/[0.02]"
               >
-                <div className="flex items-start justify-between gap-2">
+                <div className="flex items-center gap-3 min-w-0">
                   <span
-                    className={`text-sm font-medium ${
+                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] border ${
                       chore.done
-                        ? "line-through text-[var(--muted)]"
+                        ? "border-[var(--good)] bg-[var(--good)] text-[#0B0B0C]"
+                        : "border-white/25"
+                    }`}
+                  >
+                    {chore.done && <Check className="h-3.5 w-3.5" />}
+                  </span>
+                  <span
+                    className={`truncate text-sm ${
+                      chore.done
+                        ? "line-through text-[var(--quiet)]"
                         : "text-[var(--cream)]"
                     }`}
                   >
                     {chore.title}
                   </span>
-                  <span
-                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border ${
-                      chore.done
-                        ? "border-[var(--good)] bg-[var(--good)] text-[#0A0A0B]"
-                        : "border-white/20"
-                    }`}
-                  >
-                    {chore.done && <Check className="h-3 w-3" />}
-                  </span>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between text-[11px] text-[var(--muted)]">
-                  <span>{assignee?.name.split(" ")[0] || "Member"}</span>
-                  <span className="capitalize">{chore.frequency}</span>
-                </div>
+                <span className="shrink-0 text-xs text-[var(--quiet)]">
+                  {assignee?.name.split(" ")[0] || "Member"} · {chore.frequency}
+                </span>
               </button>
             );
           })}
@@ -686,14 +686,14 @@ export default function HouseholdPage() {
 
         <form
           onSubmit={handleAddChore}
-          className="mt-6 flex flex-wrap items-center gap-2.5 border-t border-[var(--line)] pt-5"
+          className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-4"
         >
           <input
             type="text"
             value={choreTitle}
             onChange={(e) => setChoreTitle(e.target.value)}
-            placeholder="Add a house chore…"
-            className="flex-1 min-w-[200px] rounded-[10px] border border-[var(--line)] bg-[var(--surface-2)] px-3.5 py-2 text-xs text-[var(--cream)] focus:border-[var(--gold)] focus:outline-none"
+            placeholder="Add a chore…"
+            className="min-h-[44px] flex-1 min-w-[180px] rounded-[12px] border border-[var(--line)] bg-[var(--surface-2)] px-3.5 text-base text-[var(--cream)] focus:border-white/30 focus:outline-none md:text-xs"
           />
           <select
             value={choreFreq}
@@ -701,17 +701,17 @@ export default function HouseholdPage() {
               setChoreFreq(e.target.value as "daily" | "weekly")
             }
             aria-label="Chore frequency"
-            className="rounded-[10px] border border-[var(--line)] bg-[var(--surface-2)] px-3 py-2 text-xs text-[var(--cream)]"
+            className="min-h-[44px] rounded-[12px] border border-[var(--line)] bg-[var(--surface-2)] px-3 text-xs text-[var(--cream)]"
           >
             <option value="daily">Daily</option>
             <option value="weekly">Weekly</option>
           </select>
           <button
             type="submit"
-            className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--gold)]/40 bg-[var(--gold)]/15 px-4 py-2 text-xs font-medium text-[var(--gold-soft)] hover:bg-[var(--gold)]/25"
+            className="inline-flex min-h-[44px] items-center gap-1 rounded-[12px] border border-white/15 bg-[var(--surface-2)] px-4 text-xs font-medium text-[var(--cream)] hover:border-white/30"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>Add Chore</span>
+            <span>Add</span>
           </button>
         </form>
       </div>

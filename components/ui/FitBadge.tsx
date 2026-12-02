@@ -13,8 +13,8 @@ interface FitBadgeProps {
 
 export default function FitBadge({
   score,
-  size = 58,
-  strokeWidth = 3.5,
+  size = 52,
+  strokeWidth = 3,
   animateCount = true,
   label,
 }: FitBadgeProps) {
@@ -26,7 +26,7 @@ export default function FitBadge({
       return;
     }
     const controls = animate(0, score, {
-      duration: 1.4,
+      duration: 0.6,
       ease: "easeOut",
       onUpdate: (val) => setDisplayScore(Math.round(val)),
     });
@@ -39,13 +39,13 @@ export default function FitBadge({
   const offset = circumference - (clamped / 100) * circumference;
 
   const strokeColor =
-    score >= 85
+    score >= 70
       ? "var(--gold)"
-      : score >= 70
-      ? "var(--gold-soft)"
       : score >= 55
-      ? "var(--rose)"
-      : "var(--bad)";
+      ? "rgba(245, 242, 236, 0.55)"
+      : "var(--rose)";
+
+  const textSizeClass = size <= 48 ? "text-xs" : "text-sm";
 
   return (
     <div className="inline-flex flex-col items-center gap-1 shrink-0">
@@ -77,17 +77,17 @@ export default function FitBadge({
             strokeDasharray={circumference}
             strokeDashoffset={offset}
             strokeLinecap="round"
-            className="transition-all duration-300 ease-out"
+            className="transition-all duration-200 ease-out"
           />
         </svg>
         <div className="absolute inset-0 flex items-center justify-center">
-          <span className="font-serif-display tabular-nums text-base font-semibold text-[var(--gold-soft)]">
+          <span className={`num-lining font-semibold text-[var(--cream)] ${textSizeClass}`}>
             {displayScore}%
           </span>
         </div>
       </div>
       {label && (
-        <span className="text-[11px] text-[var(--muted)] whitespace-nowrap">
+        <span className="text-[11px] text-[var(--quiet)] whitespace-nowrap">
           {label}
         </span>
       )}

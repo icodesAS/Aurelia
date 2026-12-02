@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Home, Users, Check, ArrowUpRight } from "lucide-react";
+import { ArrowLeft, Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { useAuth } from "@/components/AuthProvider";
 import { seedListings, seedUsers } from "@/lib/seed";
 import { subscribeUserListings, createHouseholdDoc } from "@/lib/store";
@@ -13,7 +13,6 @@ import { DEFAULT_QUIZ_ANSWERS } from "@/lib/quiz";
 import { formatINR } from "@/lib/format";
 import GradientCover from "@/components/ui/GradientCover";
 import FitBadge from "@/components/ui/FitBadge";
-import TiltCard from "@/components/ui/TiltCard";
 
 export default function ListingDetailPage() {
   const params = useParams<{ id: string }>();
@@ -21,6 +20,7 @@ export default function ListingDetailPage() {
   const { user, profile, signInGuest } = useAuth();
   const [userListings, setUserListings] = useState<Listing[]>([]);
   const [movingIn, setMovingIn] = useState(false);
+  const [photoIdx, setPhotoIdx] = useState(0);
 
   useEffect(() => {
     const unsub = subscribeUserListings((items) => setUserListings(items));
@@ -31,6 +31,12 @@ export default function ListingDetailPage() {
     const all = [...userListings, ...seedListings];
     return all.find((l) => l.id === params.id) ?? seedListings[0];
   }, [userListings, params.id]);
+
+  const gallery = useMemo(() => {
+    if (listing.photos && listing.photos.length > 0) return listing.photos;
+    if (listing.coverImage) return [listing.coverImage];
+    return [];
+  }, [listing.photos, listing.coverImage]);
 
   const youAnswers = profile?.answers ?? DEFAULT_QUIZ_ANSWERS;
 
@@ -45,292 +51,340 @@ export default function ListingDetailPage() {
   }, [listing.residentIds, youAnswers]);
 
   const handleMoveInDemo = async () => {
+    if (movingIn) return;
     setMovingIn(true);
-    let activeUid = user?.uid || profile?.uid;
-    if (!activeUid) {
-      const guestProf = await signInGuest(true);
-      activeUid = guestProf?.uid || "guest-demo-user";
-    }
+    try {
+      let activeProfile = profile;
+      let activeUid = user?.uid || activeProfile?.uid;
+      if (!activeUid) {
+        const guestProf = await signInGuest(true);
+        activeProfile = guestProf;
+        activeUid = guestProf?.uid || "guest-demo-user";
+      }
 
-    const youName = profile?.displayName || "You";
+      const youName = activeProfile?.displayName || "Guest User";
 
-    // Select up to 2 housemates: listing residents if present, otherwise top 2 compatible seed users
-    let housemateSeeds = listing.residentIds
-      .map((id) => seedUsers.find((u) => u.id === id))
-      .filter((u): u is (typeof seedUsers)[number] => Boolean(u))
-      .slice(0, 2);
-
-    if (housemateSeeds.length === 0) {
-      housemateSeeds = [...seedUsers]
-        .sort(
-          (a, b) =>
-            scoreMatch(youAnswers, b.answers).score -
-            scoreMatch(youAnswers, a.answers).score
-        )
+      let housemateSeeds = listing.residentIds
+        .map((id) => seedUsers.find((u) => u.id === id))
+        .filter((u): u is (typeof seedUsers)[number] => Boolean(u))
         .slice(0, 2);
-    }
 
-    const members: HouseholdMember[] = [
-      {
-        id: activeUid,
-        name: youName,
-        hue: 40,
-        areaSqft: 150,
-        attachedBath: true,
-        balcony: false,
-        ac: false,
-      },
-      ...housemateSeeds.map((hm, idx) => ({
-        id: hm.id,
-        name: hm.displayName,
-        hue: hm.hue,
-        areaSqft: idx === 0 ? 120 : 100,
-        attachedBath: false,
-        balcony: false,
-        ac: false,
-      })),
-    ];
+      if (housemateSeeds.length === 0) {
+        housemateSeeds = [...seedUsers]
+          .sort(
+            (a, b) =>
+              scoreMatch(youAnswers, b.answers).score -
+              scoreMatch(youAnswers, a.answers).score
+          )
+          .slice(0, 2);
+      }
 
-    const totalRent =
-      listing.roomType === "entire_flat"
-        ? listing.askingRent
-        : listing.askingRent * members.length;
-
-    const starterChores: Chore[] = [
-      {
-        id: "c1",
-        title: "Take out the trash",
-        assignedTo: members[0].id,
-        frequency: "daily",
-        done: false,
-      },
-      {
-        id: "c2",
-        title: "Clean the kitchen",
-        assignedTo: members[1 % members.length].id,
-        frequency: "weekly",
-        done: false,
-      },
-      {
-        id: "c3",
-        title: "Buy shared groceries",
-        assignedTo: members[2 % members.length].id,
-        frequency: "weekly",
-        done: false,
-      },
-      {
-        id: "c4",
-        title: "Clean the bathroom",
-        assignedTo: members[0].id,
-        frequency: "weekly",
-        done: false,
-      },
-    ];
-
-    await createHouseholdDoc({
-      ownerUid: activeUid,
-      listingId: listing.id,
-      name: listing.title,
-      totalRent,
-      members,
-      expenses: [
+      const members: HouseholdMember[] = [
         {
-          id: "exp_demo_1",
-          title: "High-speed Fiber Wi-Fi & Router",
-          amount: 3000,
-          paidBy: members[0].id,
-          splitBetween: members.map((m) => m.id),
-          createdAt: Date.now(),
+          id: activeUid,
+          name: youName,
+          hue: 40,
+          areaSqft: 150,
+          attachedBath: true,
+          balcony: false,
+          ac: false,
         },
-      ],
-      chores: starterChores,
-      createdAt: Date.now(),
-    });
+        ...housemateSeeds.map((hm, idx) => ({
+          id: hm.id,
+          name: hm.displayName,
+          hue: hm.hue,
+          areaSqft: idx === 0 ? 120 : 100,
+          attachedBath: false,
+          balcony: false,
+          ac: false,
+        })),
+      ];
 
-    router.push("/home");
+      const totalRent =
+        listing.roomType === "entire_flat"
+          ? listing.askingRent
+          : listing.askingRent * members.length;
+
+      const starterChores: Chore[] = [
+        {
+          id: "c1",
+          title: "Take out the trash",
+          assignedTo: members[0].id,
+          frequency: "daily",
+          done: false,
+        },
+        {
+          id: "c2",
+          title: "Clean the kitchen",
+          assignedTo: members[1 % members.length].id,
+          frequency: "weekly",
+          done: false,
+        },
+        {
+          id: "c3",
+          title: "Buy shared groceries",
+          assignedTo: members[2 % members.length].id,
+          frequency: "weekly",
+          done: false,
+        },
+        {
+          id: "c4",
+          title: "Clean the bathroom",
+          assignedTo: members[0].id,
+          frequency: "weekly",
+          done: false,
+        },
+      ];
+
+      await createHouseholdDoc({
+        ownerUid: activeUid,
+        listingId: listing.id,
+        name: listing.title,
+        totalRent,
+        members,
+        expenses: [
+          {
+            id: "exp_demo_1",
+            title: "High-speed Fiber Wi-Fi & Router",
+            amount: 3000,
+            paidBy: members[0].id,
+            splitBetween: members.map((m) => m.id),
+            createdAt: Date.now(),
+          },
+        ],
+        chores: starterChores,
+        createdAt: Date.now(),
+      });
+
+      router.push("/home");
+    } catch {
+      setMovingIn(false);
+    }
   };
 
+  const roomTypeLabel =
+    listing.roomType === "private_room"
+      ? "Private room"
+      : listing.roomType === "shared_room"
+      ? "Shared room"
+      : "Entire flat";
+
   return (
-    <div className="mx-auto max-w-[1040px] px-6 py-12">
+    <div className="mx-auto max-w-[1120px] px-5 pb-28 pt-5 md:px-6 md:py-10">
       <Link
         href="/explore"
-        className="inline-flex items-center gap-2 text-xs text-[var(--muted)] transition-colors hover:text-[var(--cream)]"
+        className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium text-[var(--muted)] transition-colors hover:text-[var(--cream)]"
       >
-        <ArrowLeft className="h-3.5 w-3.5" />
-        <span>Back to Explore</span>
+        <ArrowLeft className="h-4 w-4" />
+        <span>Explore</span>
       </Link>
 
-      {/* Cover + Header */}
-      <div className="mt-6 overflow-hidden rounded-[24px] border border-[var(--line)] bg-[var(--surface)]">
+      {/* Mobile Photo Carousel */}
+      <div className="relative mt-2 overflow-hidden rounded-[16px] md:hidden">
         <GradientCover
           seed={listing.gradientSeed}
-          coverImage={listing.coverImage}
+          coverImage={gallery[photoIdx] ?? listing.coverImage}
           alt={listing.title}
-          className="h-64 md:h-80"
+          className="aspect-[16/10]"
         />
-
-        <div className="p-8 md:p-10">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-start">
-            <div>
-              <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--gold-soft)]">
-                <span>{listing.area}</span>
-                <span aria-hidden="true">·</span>
-                <span>{listing.city}</span>
-                <span aria-hidden="true">·</span>
-                <span>{listing.bhk}BHK</span>
-                <span aria-hidden="true">·</span>
-                <span>
-                  {listing.roomType === "private_room"
-                    ? "Private Room"
-                    : listing.roomType === "shared_room"
-                    ? "Shared Room"
-                    : "Entire Flat"}
-                </span>
-              </div>
-
-              <h1 className="font-serif-display mt-2 text-4xl md:text-5xl text-[var(--cream)]">
-                {listing.title}
-              </h1>
-              <p className="mt-2 text-base text-[var(--muted)]">
-                {listing.tagline}
-              </p>
+        {gallery.length > 1 && (
+          <>
+            <button
+              type="button"
+              aria-label="Previous photo"
+              onClick={() =>
+                setPhotoIdx((i) => (i - 1 + gallery.length) % gallery.length)
+              }
+              className="absolute left-2.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#0B0B0C]/70 text-[var(--cream)] backdrop-blur-sm"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              aria-label="Next photo"
+              onClick={() => setPhotoIdx((i) => (i + 1) % gallery.length)}
+              className="absolute right-2.5 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-[#0B0B0C]/70 text-[var(--cream)] backdrop-blur-sm"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#0B0B0C]/60 px-2.5 py-1 backdrop-blur-sm">
+              {gallery.map((_, idx) => (
+                <button
+                  key={idx}
+                  type="button"
+                  aria-label={`Photo ${idx + 1}`}
+                  onClick={() => setPhotoIdx(idx)}
+                  className={`h-1.5 rounded-full transition-all ${
+                    photoIdx === idx ? "w-4 bg-[var(--cream)]" : "w-1.5 bg-white/40"
+                  }`}
+                />
+              ))}
             </div>
+          </>
+        )}
+      </div>
 
-            <div className="flex flex-col items-start md:items-end shrink-0">
-              <div className="font-serif-display tabular-nums text-4xl text-[var(--gold-soft)]">
-                {formatINR(listing.askingRent)}
-                <span className="text-sm font-sans text-[var(--muted)]">
-                  {" "}
-                  / month
-                </span>
-              </div>
-              <button
-                type="button"
-                disabled={movingIn}
-                onClick={handleMoveInDemo}
-                className="mt-4 inline-flex items-center gap-2.5 rounded-[14px] bg-[var(--gold)] px-6 py-3.5 text-xs font-medium text-[#0A0A0B] transition-all hover:-translate-y-0.5 hover:bg-[var(--gold-soft)] disabled:opacity-60"
-                style={{
-                  boxShadow: "0 0 32px rgba(201, 169, 110, 0.25)",
-                }}
-              >
-                <Home className="h-4 w-4" />
-                <span>
-                  {movingIn
-                    ? "Setting up your household…"
-                    : "Move in (Launch Household Demo)"}
-                </span>
-              </button>
-            </div>
+      {/* Desktop Airbnb-style Photo Grid */}
+      <div className="mt-4 hidden gap-2 md:grid md:grid-cols-3">
+        <div className="col-span-2 overflow-hidden rounded-[12px]">
+          <GradientCover
+            seed={listing.gradientSeed}
+            coverImage={gallery[0] ?? listing.coverImage}
+            alt={listing.title}
+            className="h-[380px]"
+          />
+        </div>
+        <div className="grid grid-rows-2 gap-2">
+          <div className="overflow-hidden rounded-[12px]">
+            <GradientCover
+              seed={listing.gradientSeed}
+              coverImage={gallery[1] ?? gallery[0] ?? listing.coverImage}
+              alt={`${listing.title} view 2`}
+              className="h-[186px]"
+            />
           </div>
-
-          <div className="mt-8 border-t border-[var(--line)] pt-8 grid grid-cols-1 gap-8 md:grid-cols-3">
-            <div className="md:col-span-2 space-y-4">
-              <h2 className="font-serif-display text-2xl text-[var(--cream)]">
-                About this home
-              </h2>
-              <p className="text-sm leading-relaxed text-[var(--cream)]/90 whitespace-pre-line">
-                {listing.description}
-              </p>
-
-              <div className="pt-4 flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
-                <span>House rules &amp; vibe:</span>
-                <span className="text-[var(--cream)]">
-                  {listing.foodRule === "veg_only"
-                    ? "Vegetarian kitchen"
-                    : "All food welcome"}
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="text-[var(--cream)] capitalize">
-                  {listing.vibe} household
-                </span>
-                <span aria-hidden="true">·</span>
-                <span className="text-[var(--cream)]">
-                  {listing.furnished ? "Furnished" : "Unfurnished"}
-                </span>
-              </div>
-            </div>
-
-            <div>
-              <h2 className="font-serif-display text-2xl text-[var(--cream)]">
-                Amenities
-              </h2>
-              <ul className="mt-3 space-y-2">
-                {listing.amenities.map((am) => (
-                  <li
-                    key={am}
-                    className="flex items-center gap-2 text-xs text-[var(--cream)]/90"
-                  >
-                    <Check className="h-3.5 w-3.5 text-[var(--gold)]" />
-                    <span>{am}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+          <div className="overflow-hidden rounded-[12px]">
+            <GradientCover
+              seed={listing.gradientSeed}
+              coverImage={gallery[2] ?? gallery[0] ?? listing.coverImage}
+              alt={`${listing.title} view 3`}
+              className="h-[186px]"
+            />
           </div>
         </div>
       </div>
 
-      {/* YOUR FUTURE HOUSEMATES */}
-      <div className="mt-12">
-        <div className="flex items-center justify-between">
-          <div>
-            <p className="text-xs tracking-[0.18em] uppercase text-[var(--gold-soft)]">
-              THE HUMANS IN THE HOME
+      {/* Main Details + Desktop Sticky Booking Card */}
+      <div className="mt-6 grid grid-cols-1 gap-8 md:grid-cols-12">
+        <div className="space-y-6 md:col-span-8">
+          <div className="border-b border-[var(--line)] pb-6">
+            <p className="text-xs text-[var(--muted)]">
+              {listing.area}, {listing.city} · {listing.bhk}BHK · {roomTypeLabel}
             </p>
-            <h2 className="font-serif-display mt-1 text-3xl text-[var(--cream)]">
+            <h1 className="font-serif-display mt-2 text-[30px] md:text-[38px] text-[var(--cream)]">
+              {listing.title}
+            </h1>
+            <p className="mt-1.5 text-sm text-[var(--muted)]">
+              {listing.tagline}
+            </p>
+          </div>
+
+          <div>
+            <h2 className="text-base font-semibold text-[var(--cream)]">
+              About this home
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-[var(--muted)] whitespace-pre-line">
+              {listing.description}
+            </p>
+            <p className="mt-4 text-xs text-[var(--quiet)]">
+              {listing.foodRule === "veg_only"
+                ? "Vegetarian kitchen"
+                : "All food welcome"}{" "}
+              · <span className="capitalize">{listing.vibe}</span> home ·{" "}
+              {listing.furnished ? "Furnished" : "Unfurnished"}
+            </p>
+          </div>
+
+          <div className="border-t border-[var(--line)] pt-6">
+            <h2 className="text-base font-semibold text-[var(--cream)]">
+              Included
+            </h2>
+            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              {listing.amenities.map((am) => (
+                <div
+                  key={am}
+                  className="flex items-center gap-2 text-sm text-[var(--muted)]"
+                >
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[var(--gold)]" />
+                  <span>{am}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Housemates */}
+          <div className="border-t border-[var(--line)] pt-6">
+            <h2 className="text-base font-semibold text-[var(--cream)]">
               Your future housemates
             </h2>
+
+            {residents.length > 0 ? (
+              <div className="mt-3 space-y-2.5">
+                {residents.map(({ user: resUser, match }) => (
+                  <Link
+                    key={resUser.id}
+                    href={`/people/${resUser.id}`}
+                    className="flex min-h-[64px] items-center justify-between gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--surface)] px-4 py-3 transition-colors hover:border-white/15"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/10 bg-[var(--surface-2)] text-xs font-semibold text-[var(--cream)]">
+                        {resUser.displayName[0]}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold text-[var(--cream)]">
+                          {resUser.displayName}
+                        </p>
+                        <p className="truncate text-xs text-[var(--quiet)]">
+                          {resUser.age} · {resUser.city}
+                        </p>
+                      </div>
+                    </div>
+                    <FitBadge score={match.score} size={46} />
+                  </Link>
+                ))}
+              </div>
+            ) : (
+              <p className="mt-2 text-sm text-[var(--muted)]">
+                No current residents yet. Move in to pair this home with your top matches.
+              </p>
+            )}
           </div>
         </div>
 
-        {residents.length > 0 ? (
-          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
-            {residents.map(({ user: resUser, match }) => (
-              <TiltCard
-                key={resUser.id}
-                onClick={() => router.push(`/people/${resUser.id}`)}
-                className="p-6 flex items-center justify-between gap-4"
-              >
-                <div className="flex items-center gap-4 min-w-0">
-                  <div
-                    className="flex h-13 w-13 shrink-0 items-center justify-center rounded-full text-sm font-semibold text-[#0A0A0B]"
-                    style={{
-                      background: `linear-gradient(135deg, hsl(${resUser.hue} 70% 62%), hsl(${
-                        (resUser.hue + 40) % 360
-                      } 70% 45%))`,
-                    }}
-                  >
-                    {resUser.displayName[0]}
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="font-serif-display truncate text-2xl text-[var(--cream)]">
-                      {resUser.displayName}
-                    </h3>
-                    <p className="text-xs text-[var(--muted)]">
-                      {resUser.age} · {resUser.occupation}
-                    </p>
-                    <p className="mt-1 truncate text-xs text-[var(--gold-soft)] inline-flex items-center gap-1">
-                      <span>Open Match Reveal</span>
-                      <ArrowUpRight className="h-3 w-3" />
-                    </p>
-                  </div>
-                </div>
-
-                <FitBadge score={match.score} size={56} label={match.label} />
-              </TiltCard>
-            ))}
-          </div>
-        ) : (
-          <div className="mt-6 rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-6 flex items-center justify-between">
-            <div className="flex items-center gap-3 text-sm text-[var(--muted)]">
-              <Users className="h-5 w-5 text-[var(--gold)]" />
-              <span>
-                This listing has no current residents. Click &ldquo;Move in&rdquo;
-                above to pair it with your top 2 roommate matches!
+        {/* Desktop Sticky Action Card */}
+        <div className="hidden md:block md:col-span-4">
+          <div className="sticky top-20 rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-6">
+            <p className="num-lining text-2xl font-semibold text-[var(--cream)]">
+              {formatINR(listing.askingRent)}
+              <span className="text-sm font-normal text-[var(--muted)]">
+                {" "}
+                / month
               </span>
-            </div>
+            </p>
+            <p className="mt-1 text-xs text-[var(--quiet)]">
+              Includes instant household rent split &amp; chore setup
+            </p>
+
+            <button
+              type="button"
+              disabled={movingIn}
+              onClick={handleMoveInDemo}
+              className="mt-5 flex min-h-[48px] w-full items-center justify-center rounded-[12px] bg-[var(--gold)] px-5 py-3 text-sm font-medium text-[#0B0B0C] transition-colors hover:bg-[var(--gold-soft)] disabled:opacity-60"
+            >
+              {movingIn ? "Setting up home…" : "Move in"}
+            </button>
           </div>
-        )}
+        </div>
+      </div>
+
+      {/* Mobile Sticky Bottom Bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 flex items-center justify-between gap-4 border-t border-[var(--line)] bg-[#0B0B0C]/95 px-5 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden">
+        <div>
+          <p className="num-lining text-lg font-semibold text-[var(--cream)]">
+            {formatINR(listing.askingRent)}
+            <span className="text-xs font-normal text-[var(--muted)]"> / mo</span>
+          </p>
+          <p className="text-[11px] text-[var(--quiet)]">{roomTypeLabel}</p>
+        </div>
+
+        <button
+          type="button"
+          disabled={movingIn}
+          onClick={handleMoveInDemo}
+          className="min-h-[46px] rounded-[12px] bg-[var(--gold)] px-6 py-2.5 text-sm font-medium text-[#0B0B0C] transition-colors hover:bg-[var(--gold-soft)] disabled:opacity-60"
+        >
+          {movingIn ? "Setting up…" : "Move in"}
+        </button>
       </div>
     </div>
   );

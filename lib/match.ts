@@ -109,7 +109,7 @@ export function scoreMatch(a: QuizAnswers, b: QuizAnswers): MatchResult {
     };
   });
 
-  const score = Math.round(100 * weightedSum);
+  const score = Math.min(97, Math.round(100 * weightedSum));
   const label = getMatchLabel(score);
 
   const aligned = [...dimensions]
